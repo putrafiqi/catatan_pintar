@@ -48,50 +48,49 @@ class _FolderScreenState extends State<FolderScreen> {
                       onPressed: () {
                         showDialog(
                           context: context,
-                          builder:
-                              (_) => BlocProvider.value(
-                                value: context.read<FolderBloc>(),
-                                child: AlertDialog(
-                                  title: const Text('Nama Baru Folder'),
+                          builder: (_) => BlocProvider.value(
+                            value: context.read<FolderBloc>(),
+                            child: AlertDialog(
+                              title: const Text('Nama Baru Folder'),
 
-                                  content: Form(
-                                    key: formKey,
-                                    child: TextFormField(
-                                      controller:
-                                          nameController..text = folder.name,
-                                      validator: (value) {
-                                        if (value == null || value.isEmpty) {
-                                          return 'Nama folder tidak boleh kosong';
-                                        }
-                                        return null;
-                                      },
-                                    ),
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () {
-                                        Navigator.pop(context);
-                                      },
-                                      child: const Text('Batal'),
-                                    ),
-                                    TextButton(
-                                      onPressed: () {
-                                        if (formKey.currentState!.validate()) {
-                                          context.read<FolderBloc>().add(
-                                            UpdateFolderPressed(
-                                              folder.id,
-                                              nameController.text,
-                                            ),
-                                          );
-                                          nameController.clear();
-                                          Navigator.pop(context);
-                                        }
-                                      },
-                                      child: const Text('Simpan'),
-                                    ),
-                                  ],
+                              content: Form(
+                                key: formKey,
+                                child: TextFormField(
+                                  controller: nameController
+                                    ..text = folder.name,
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'Nama folder tidak boleh kosong';
+                                    }
+                                    return null;
+                                  },
                                 ),
                               ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () {
+                                    Navigator.pop(context);
+                                  },
+                                  child: const Text('Batal'),
+                                ),
+                                TextButton(
+                                  onPressed: () {
+                                    if (formKey.currentState!.validate()) {
+                                      context.read<FolderBloc>().add(
+                                        UpdateFolderPressed(
+                                          folder.id,
+                                          nameController.text,
+                                        ),
+                                      );
+                                      nameController.clear();
+                                      Navigator.pop(context);
+                                    }
+                                  },
+                                  child: const Text('Simpan'),
+                                ),
+                              ],
+                            ),
+                          ),
                         );
                       },
                       icon: const Icon(LucideIcons.pen, size: 20),
@@ -109,45 +108,44 @@ class _FolderScreenState extends State<FolderScreen> {
         onPressed: () {
           showDialog(
             context: context,
-            builder:
-                (_) => BlocProvider.value(
-                  value: context.read<FolderBloc>(),
-                  child: AlertDialog(
-                    title: const Text('Nama Folder'),
-                    content: Form(
-                      key: formKey,
-                      child: TextFormField(
-                        controller: nameController,
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Nama folder tidak boleh kosong';
-                          }
-                          return null;
-                        },
-                      ),
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () {
-                          Navigator.pop(context);
-                        },
-                        child: const Text('Batal'),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          if (formKey.currentState!.validate()) {
-                            context.read<FolderBloc>().add(
-                              AddFolderPressed(nameController.text),
-                            );
-                            nameController.clear();
-                            Navigator.pop(context);
-                          }
-                        },
-                        child: const Text('Simpan'),
-                      ),
-                    ],
+            builder: (_) => BlocProvider.value(
+              value: context.read<FolderBloc>(),
+              child: AlertDialog(
+                title: const Text('Nama Folder'),
+                content: Form(
+                  key: formKey,
+                  child: TextFormField(
+                    controller: nameController,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Nama folder tidak boleh kosong';
+                      }
+                      return null;
+                    },
                   ),
                 ),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    child: const Text('Batal'),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      if (formKey.currentState!.validate()) {
+                        context.read<FolderBloc>().add(
+                          AddFolderPressed(nameController.text),
+                        );
+                        nameController.clear();
+                        Navigator.pop(context);
+                      }
+                    },
+                    child: const Text('Simpan'),
+                  ),
+                ],
+              ),
+            ),
           );
         },
         child: const Icon(LucideIcons.plus),

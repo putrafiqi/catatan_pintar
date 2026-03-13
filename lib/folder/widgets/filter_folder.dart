@@ -31,10 +31,11 @@ class FilterFolder extends StatelessWidget {
                     builder: (context, state) {
                       return ChoiceChip(
                         label: const Text('Semua'),
-                        selected:
-                            state.selectedFolderName == 'Semua' ? true : false,
-                        onSelected:
-                            (value) => context.read<FilterFolderBloc>().add(
+                        selected: state.selectedFolderName == 'Semua'
+                            ? true
+                            : false,
+                        onSelected: (value) =>
+                            context.read<FilterFolderBloc>().add(
                               FilterFolderPressed('Semua'),
                             ),
                       );
@@ -47,11 +48,10 @@ class FilterFolder extends StatelessWidget {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder:
-                              (_) => BlocProvider.value(
-                                value: context.read<FolderBloc>(),
-                                child: const FolderScreen(),
-                              ),
+                          builder: (_) => BlocProvider.value(
+                            value: context.read<FolderBloc>(),
+                            child: const FolderScreen(),
+                          ),
                         ),
                       );
                     },
@@ -64,12 +64,11 @@ class FilterFolder extends StatelessWidget {
                   builder: (context, state) {
                     return ChoiceChip(
                       label: Text(folder.name),
-                      selected:
-                          state.selectedFolderName == folder.name
-                              ? true
-                              : false,
-                      onSelected:
-                          (value) => context.read<FilterFolderBloc>().add(
+                      selected: state.selectedFolderName == folder.name
+                          ? true
+                          : false,
+                      onSelected: (value) =>
+                          context.read<FilterFolderBloc>().add(
                             FilterFolderPressed(folder.name),
                           ),
                     );

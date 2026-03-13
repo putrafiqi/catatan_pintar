@@ -14,9 +14,8 @@ class DashboardScreen extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create:
-              (context) =>
-                  FilterFolderBloc()..add(FilterFolderPressed('Semua')),
+          create: (context) =>
+              FilterFolderBloc()..add(FilterFolderPressed('Semua')),
         ),
         BlocProvider(
           create: (context) {
