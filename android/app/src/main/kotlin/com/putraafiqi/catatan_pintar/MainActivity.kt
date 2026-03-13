@@ -1,4 +1,4 @@
-package com.catatan.pintar.id.catatan_pintar
+package com.putraafiqi.catatan_pintar
 
 import io.flutter.embedding.android.FlutterActivity
 
