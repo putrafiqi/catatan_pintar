@@ -6,16 +6,18 @@ import 'package:equatable/equatable.dart';
 class Folder extends Equatable {
   /// {@macro folder}
   const Folder({
-    required this.id,
+    this.id,
     required this.title,
-  });
+  }) : assert(id == null || id > 0, 'id must be greater than 0');
 
-  final int id;
+  final int? id;
   final String title;
+
+  static const empty = Folder(title: '');
 
   factory Folder.fromMap(Map<String, dynamic> map) {
     return Folder(
-      id: map['id'] as int,
+      id: map['id'] as int?,
       title: map['title'] as String,
     );
   }
@@ -27,8 +29,18 @@ class Folder extends Equatable {
     };
   }
 
+  Folder copyWith({
+    int? id,
+    String? title,
+  }) {
+    return Folder(
+      id: id ?? this.id,
+      title: title ?? this.title,
+    );
+  }
+
   @override
-  List<Object> get props => [id, title];
+  List<Object?> get props => [id, title];
 
   @override
   bool? get stringify => true;

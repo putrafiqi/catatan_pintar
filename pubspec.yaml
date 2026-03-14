@@ -27,6 +27,13 @@ dependencies:
   uuid: ^4.5.1
   hive_flutter: ^1.1.0
   path_provider: ^2.1.5
+  note_repository:
+    path: packages/note_repository
+  local_note_api:
+    path: packages/local_note_api
+  note_api:
+    path: packages/note_api
+  bloc: ^9.2.0
 
 dev_dependencies:
   flutter_test:

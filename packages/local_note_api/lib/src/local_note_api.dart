@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart';
 import 'package:note_api/note_api.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
@@ -127,7 +128,7 @@ class LocalNoteApi implements NoteApi {
       throw FolderNotFoundException();
     }
     folders.removeAt(folderIndex);
-    _db.delete(folderTable, where: 'id = ?', whereArgs: [folderId]);
+    await _db.delete(folderTable, where: 'id = ?', whereArgs: [folderId]);
     _folderStreamController.add(folders);
   }
 
@@ -139,7 +140,7 @@ class LocalNoteApi implements NoteApi {
       throw NoteNotFoundException();
     }
     notes.removeAt(noteIndex);
-    _db.delete(noteTable, where: 'id = ?', whereArgs: [noteId]);
+    await _db.delete(noteTable, where: 'id = ?', whereArgs: [noteId]);
     _noteStreamController.add(notes);
   }
 
@@ -156,35 +157,46 @@ class LocalNoteApi implements NoteApi {
     final folderIndex = folders.indexWhere((f) => f.id == folder.id);
     if (folderIndex != -1) {
       folders[folderIndex] = folder;
-      _db.update(
+      await _db.update(
         folderTable,
         folder.toMap(),
         where: 'id = ?',
         whereArgs: [folder.id],
       );
     } else {
-      folders.add(folder);
-      _db.insert(folderTable, folder.toMap());
+      final newFolderId = await _db.insert(folderTable, folder.toMap());
+
+      final newFolder = folder.copyWith(id: newFolderId);
+
+      folders.add(newFolder);
     }
     _folderStreamController.add(folders);
   }
 
   @override
   Future<void> saveNote(Note note) async {
-    final notes = [..._noteStreamController.value];
-    final noteIndex = notes.indexWhere((n) => n.id == note.id);
-    if (noteIndex != -1) {
-      notes[noteIndex] = note;
-      _db.update(
-        noteTable,
-        note.toMap(),
-        where: 'id = ?',
-        whereArgs: [note.id],
-      );
-    } else {
-      notes.add(note);
-      _db.insert(noteTable, note.toMap());
+    try {
+      final notes = [..._noteStreamController.value];
+      final noteIndex = notes.indexWhere((n) => n.id == note.id);
+      if (noteIndex != -1) {
+        notes[noteIndex] = note;
+        await _db.update(
+          noteTable,
+          note.toMap(),
+          where: 'id = ?',
+          whereArgs: [note.id],
+        );
+      } else {
+        final newNoteId = await _db.insert(noteTable, note.toMap());
+
+        final newNote = note.copyWith(id: newNoteId);
+
+        notes.add(newNote);
+      }
+      _noteStreamController.add(notes);
+    } catch (e) {
+      debugPrint('Failed to save note: $e');
+      throw NoteApiException('Failed to save note: $e');
     }
-    _noteStreamController.add(notes);
   }
 }
