@@ -11,8 +11,8 @@ class NoteRepository {
 
   Stream<List<Folder>> getFolders() => _noteApi.getFolders();
 
-  void dispose() async {
-    await _noteApi.close();
+  Future<void> dispose() {
+    return _noteApi.close();
   }
 
   Future<void> deleteFolder(int folderId) async =>

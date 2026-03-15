@@ -13,6 +13,7 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     return RepositoryProvider(
       create: (context) => NoteRepository(noteApi: LocalNoteApi()),
+      dispose: (repo) async => await repo.dispose(),
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Catatan Pintar',
