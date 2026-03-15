@@ -1,8 +1,8 @@
+import 'package:catatan_pintar/core/core.dart';
 import 'package:catatan_pintar/note_overview/note_overview.dart';
 import 'package:catatan_pintar/save_note/save_note.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:local_note_api/local_note_api.dart';
 import 'package:note_repository/note_repository.dart';
 
@@ -17,10 +17,8 @@ class App extends StatelessWidget {
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Catatan Pintar',
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
-          textTheme: GoogleFonts.poppinsTextTheme(),
-        ),
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
         home: BlocProvider(
           create: (context) => NoteOverviewBloc(
             context.read<INoteRepository>(),

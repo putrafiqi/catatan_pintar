@@ -33,6 +33,7 @@ dependencies:
   skeletonizer: ^2.1.3
   core_local_database:
     path: packages/core_local_database
+  flex_color_scheme: ^8.4.0
 
 dev_dependencies:
   flutter_test:
@@ -45,3 +46,5 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/fonts/Inter/
+    - assets/fonts/Montserrat/
