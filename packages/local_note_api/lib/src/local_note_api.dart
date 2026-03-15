@@ -1,47 +1,9 @@
 import 'dart:async';
 
+import 'package:core_local_database/core_local_database.dart';
 import 'package:note_api/note_api.dart';
-import 'package:path/path.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:sqflite/sqflite.dart';
 
-/// The version of the database.
-const databaseVersion = 1;
-
-/// The name of the database file.
-const databaseName = 'notes.db';
-
-/// The name of the folder table.
-const folderTable = 'folders';
-
-/// The name of the note table.
-const noteTable = 'notes';
-
-/// The SQL query to create the folder table.
-const createFolderTableQuery =
-    '''
-  CREATE TABLE IF NOT EXISTS $folderTable (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL
-  )
-''';
-
-/// The SQL query to create the note table.
-const createNoteTableQuery =
-    '''
-  CREATE TABLE IF NOT EXISTS $noteTable (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    folder_id INTEGER REFERENCES $folderTable(id) ON DELETE SET NULL,
-    title TEXT NOT NULL,
-    content TEXT
-  )
-''';
-
-/// The SQL query to drop the note table.
-const dropNoteTableQuery = 'DROP TABLE IF EXISTS $noteTable';
-
-/// The SQL query to drop the folder table.
-const dropFolderTableQuery = 'DROP TABLE IF EXISTS $folderTable';
+import 'constants/constants.dart';
 
 /// {@template local_note_api}
 /// A Flutter package to manage local notes using SQLite database.
@@ -50,69 +12,20 @@ class LocalNoteApi implements NoteApi {
   /// {@macro local_note_api}
   LocalNoteApi();
 
-  Database? _db;
-
-  Future<Database> get _database async {
-    if (_db != null) return _db!;
-    _db = await _initDb();
-    return _db!;
-  }
-
-  Future<Database> _initDb() async {
-    final docDir = await getApplicationDocumentsDirectory();
-
-    final path = join(docDir.path, databaseName);
-
-    void onCreate(Database db, int version) async {
-      await db.execute(createFolderTableQuery);
-      await db.execute(createNoteTableQuery);
-    }
-
-    void onUpgrade(Database db, int oldVersion, int newVersion) async {
-      if (oldVersion < newVersion) {
-        await db.execute(dropFolderTableQuery);
-        await db.execute(dropNoteTableQuery);
-        onCreate(db, newVersion);
-      }
-    }
-
-    void onDowngrade(Database db, int oldVersion, int newVersion) async {
-      if (oldVersion > newVersion) {
-        await db.execute(dropFolderTableQuery);
-        await db.execute(dropNoteTableQuery);
-        onCreate(db, newVersion);
-      }
-    }
-
-    void onConfigure(Database db) async {
-      await db.execute('PRAGMA foreign_keys = ON');
-    }
-
-    return await openDatabase(
-      path,
-      version: databaseVersion,
-      onConfigure: onConfigure,
-      onCreate: onCreate,
-      onUpgrade: onUpgrade,
-      onDowngrade: onDowngrade,
-    );
-  }
+  final _dbHelper = CoreLocalDatabase.instance;
 
   @override
   Future<void> close() async {
-    if (_db != null && _db!.isOpen) {
-      await _db!.close();
-      _db = null;
-    }
+    await _dbHelper.close();
   }
 
   @override
   Future<int> deleteFolder(int folderId) async {
     try {
-      final db = await _database;
+      final db = await _dbHelper.database;
 
       final deletedRows = await db.delete(
-        folderTable,
+        NoteDbConstants.folderTableName,
         where: 'id = ?',
         whereArgs: [folderId],
       );
@@ -132,10 +45,10 @@ class LocalNoteApi implements NoteApi {
   @override
   Future<int> deleteNote(int noteId) async {
     try {
-      final db = await _database;
+      final db = await _dbHelper.database;
 
       final deletedRows = await db.delete(
-        noteTable,
+        NoteDbConstants.noteTableName,
         where: 'id = ?',
         whereArgs: [noteId],
       );
@@ -155,9 +68,9 @@ class LocalNoteApi implements NoteApi {
   @override
   Future<List<Folder>> getFolders() async {
     try {
-      final db = await _database;
+      final db = await _dbHelper.database;
 
-      final folders = await db.query(folderTable);
+      final folders = await db.query(NoteDbConstants.folderTableName);
 
       return folders.map(Folder.fromMap).toList();
     } catch (e) {
@@ -168,9 +81,9 @@ class LocalNoteApi implements NoteApi {
   @override
   Future<List<Note>> getNotes() async {
     try {
-      final db = await _database;
+      final db = await _dbHelper.database;
 
-      final notes = await db.query(noteTable);
+      final notes = await db.query(NoteDbConstants.noteTableName);
 
       return notes.map(Note.fromMap).toList();
     } catch (e) {
@@ -181,9 +94,11 @@ class LocalNoteApi implements NoteApi {
   @override
   Future<Folder> addFolder(String name) async {
     try {
-      final db = await _database;
+      final db = await _dbHelper.database;
 
-      final newFolderId = await db.insert(folderTable, {'name': name});
+      final newFolderId = await db.insert(NoteDbConstants.folderTableName, {
+        'name': name,
+      });
 
       return await getFolder(newFolderId);
     } on FolderNotFoundException {
@@ -196,9 +111,9 @@ class LocalNoteApi implements NoteApi {
   @override
   Future<Note> addNote(String title, String content, {int? folderId}) async {
     try {
-      final db = await _database;
+      final db = await _dbHelper.database;
 
-      final newNoteId = await db.insert(noteTable, {
+      final newNoteId = await db.insert(NoteDbConstants.noteTableName, {
         'title': title,
         'content': content,
         'folder_id': ?folderId,
@@ -215,10 +130,10 @@ class LocalNoteApi implements NoteApi {
   @override
   Future<Folder> getFolder(int folderId) async {
     try {
-      final db = await _database;
+      final db = await _dbHelper.database;
 
       final folders = await db.query(
-        folderTable,
+        NoteDbConstants.folderTableName,
         where: 'id = ?',
         whereArgs: [folderId],
       );
@@ -238,10 +153,10 @@ class LocalNoteApi implements NoteApi {
   @override
   Future<Note> getNote(int noteId) async {
     try {
-      final db = await _database;
+      final db = await _dbHelper.database;
 
       final notes = await db.query(
-        noteTable,
+        NoteDbConstants.noteTableName,
         where: 'id = ?',
         whereArgs: [noteId],
       );
@@ -261,10 +176,10 @@ class LocalNoteApi implements NoteApi {
   @override
   Future<Folder> updateFolder(int folderId, {String? name}) async {
     try {
-      final db = await _database;
+      final db = await _dbHelper.database;
 
       final updatedRows = await db.update(
-        folderTable,
+        NoteDbConstants.folderTableName,
         {'name': ?name},
         where: 'id = ?',
         whereArgs: [folderId],
@@ -290,10 +205,10 @@ class LocalNoteApi implements NoteApi {
     String? content,
   }) async {
     try {
-      final db = await _database;
+      final db = await _dbHelper.database;
 
       final updatedRows = await db.update(
-        noteTable,
+        NoteDbConstants.noteTableName,
         {
           'title': ?title,
           'content': ?content,

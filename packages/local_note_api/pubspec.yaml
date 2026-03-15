@@ -14,6 +14,8 @@ dependencies:
     sdk: flutter
   note_api:
     path: ../note_api
+  core_local_database:
+    path: ../core_local_database
   path: ^1.9.1
   path_provider: ^2.1.5
   sqflite: ^2.4.2
