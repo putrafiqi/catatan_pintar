@@ -35,46 +35,80 @@ class SaveFolderBloc extends Bloc<SaveFolderEvent, SaveFolderState> {
     SaveFolderSubmitted event,
     Emitter<SaveFolderState> emit,
   ) async {
-    emit(state.copyWith(status: SaveFolderStatus.loading));
+    final isEmptyFolder = state.name.trim().isEmpty;
 
     if (state.isNewFolder) {
-      final result = await _noteRepository.addFolder(state.name);
-      
-      return switch (result) {
-        Success(value: final folder) => emit(
-          state.copyWith(
-            folder: folder,
-            name: folder.name,
-            status: SaveFolderStatus.success,
-          ),
-        ),
-        Failure() => emit(
-          state.copyWith(
-            errorMessage: 'Failed to save folder, please try again.',
-            status: SaveFolderStatus.failure,
-          ),
-        ),
-      };
+      if (isEmptyFolder) return;
+      await _createFolder(emit);
     } else {
-      final result = await _noteRepository.updateFolder(
-        state.folder!.id!,
-        name: state.name,
-      );
-      return switch (result) {
-        Success(value: final folder) => emit(
-          state.copyWith(
-            folder: folder,
-            name: folder.name,
-            status: SaveFolderStatus.success,
-          ),
-        ),
-        Failure() => emit(
-          state.copyWith(
-            errorMessage: 'Failed to save folder, please try again.',
-            status: SaveFolderStatus.failure,
-          ),
-        ),
-      };
+      if (isEmptyFolder) {
+        await _deleteFolder(emit);
+      } else {
+        await _updateFolder(emit);
+      }
     }
+  }
+
+  Future<void> _createFolder(Emitter<SaveFolderState> emit) async {
+    emit(state.copyWith(status: SaveFolderStatus.loading));
+
+    final result = await _noteRepository.addFolder(state.name);
+
+    final nextState = switch (result) {
+      Success(value: final folder) => state.copyWith(
+        folder: folder,
+        name: folder.name,
+        status: SaveFolderStatus.success,
+      ),
+      Failure() => state.copyWith(
+        errorMessage: 'Failed to create folder, please try again.',
+        status: SaveFolderStatus.failure,
+      ),
+    };
+
+    emit(nextState);
+  }
+
+  Future<void> _updateFolder(Emitter<SaveFolderState> emit) async {
+    emit(state.copyWith(status: SaveFolderStatus.loading));
+
+    final result = await _noteRepository.updateFolder(
+      state.folder!.id!,
+      name: state.name,
+    );
+
+    final nextState = switch (result) {
+      Success(value: final folder) => state.copyWith(
+        folder: folder,
+        name: folder.name,
+        status: SaveFolderStatus.success,
+      ),
+      Failure() => state.copyWith(
+        errorMessage: 'Failed to update folder, please try again.',
+        status: SaveFolderStatus.failure,
+      ),
+    };
+
+    emit(nextState);
+  }
+
+  Future<void> _deleteFolder(Emitter<SaveFolderState> emit) async {
+    emit(state.copyWith(status: SaveFolderStatus.loading));
+
+    final result = await _noteRepository.deleteFolder(state.folder!.id!);
+
+    final nextState = switch (result) {
+      Success() => state.copyWith(
+        folder: null,
+        name: '',
+        status: SaveFolderStatus.success,
+      ),
+      Failure() => state.copyWith(
+        errorMessage: 'Failed to delete folder, please try again.',
+        status: SaveFolderStatus.failure,
+      ),
+    };
+
+    emit(nextState);
   }
 }
