@@ -10,6 +10,7 @@ workspace:
   - packages/note_api
   - packages/local_note_api
   - packages/note_repository
+  - packages/core_local_database
 
 dependencies:
   flutter:
