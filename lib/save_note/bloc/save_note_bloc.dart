@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:note_api/note_api.dart';
@@ -34,7 +32,6 @@ class SaveNoteBloc extends Bloc<SaveNoteEvent, SaveNoteState> {
     SaveNoteTitleChanged event,
     Emitter<SaveNoteState> emit,
   ) {
-    log(state.toString());
     emit(
       state.copyWith(
         title: event.title,
@@ -57,89 +54,93 @@ class SaveNoteBloc extends Bloc<SaveNoteEvent, SaveNoteState> {
     SaveNoteSaved event,
     Emitter<SaveNoteState> emit,
   ) async {
+    final isEmptyNote = state.title.isEmpty && state.content.isEmpty;
+
     if (state.isNewNote) {
-      if (state.title.isEmpty && state.content.isEmpty) {
-        return;
-      }
-      emit(
-        state.copyWith(
-          status: SaveNoteStatus.loading,
-        ),
-      );
-      log(state.toString());
-      final result = await _noteRepository.addNote(
-        state.title,
-        state.content,
-        folderId: state.folderId,
-      );
+      if (isEmptyNote) return;
 
-      return switch (result) {
-        Success(value: final newNote) => emit(
-          state.copyWith(
-            note: newNote,
-            title: newNote.title,
-            content: newNote.content,
-            folderId: newNote.folderId,
-            status: SaveNoteStatus.success,
-          ),
-        ),
-        Failure() => emit(
-          state.copyWith(
-            errorMessage: 'Failed to save note, please try again.',
-            status: SaveNoteStatus.failure,
-          ),
-        ),
-      };
+      await _createNote(emit);
     } else {
-      emit(
-        state.copyWith(
-          status: SaveNoteStatus.loading,
-        ),
-      );
-      if (state.title.isEmpty && state.content.isEmpty) {
-        final result = await _noteRepository.deleteNote(state.note!.id!);
-        return switch (result) {
-          Success() => emit(
-            state.copyWith(
-              note: null,
-              title: '',
-              content: '',
-              folderId: null,
-              status: SaveNoteStatus.success,
-            ),
-          ),
-          Failure() => emit(
-            state.copyWith(
-              errorMessage: 'Failed to delete note, please try again.',
-              status: SaveNoteStatus.failure,
-            ),
-          ),
-        };
+      if (isEmptyNote) {
+        await _deleteNote(emit);
+      } else {
+        await _updateNote(emit);
       }
-      final result = await _noteRepository.updateNote(
-        state.note!.id!,
-        title: state.title,
-        content: state.content,
-        folderId: state.note?.folderId,
-      );
-
-      return switch (result) {
-        Success(value: final updatedNote) => emit(
-          state.copyWith(
-            note: updatedNote,
-            title: updatedNote.title,
-            content: updatedNote.content,
-            folderId: updatedNote.folderId,
-            status: SaveNoteStatus.success,
-          ),
-        ),
-        Failure() => emit(
-          state.copyWith(
-            errorMessage: 'Failed to update note, please try again.',
-            status: SaveNoteStatus.failure,
-          ),
-        ),
-      };
     }
+  }
+
+  Future<void> _createNote(Emitter<SaveNoteState> emit) async {
+    emit(state.copyWith(status: SaveNoteStatus.loading));
+
+    final result = await _noteRepository.addNote(
+      state.title,
+      state.content,
+      folderId: state.folderId,
+    );
+
+    final nextState = switch (result) {
+      Success(value: final newNote) => state.copyWith(
+        note: newNote,
+        title: newNote.title,
+        content: newNote.content,
+        folderId: newNote.folderId,
+        status: SaveNoteStatus.success,
+      ),
+      Failure() => state.copyWith(
+        errorMessage: 'Failed to save note, please try again.',
+        status: SaveNoteStatus.failure,
+      ),
+    };
+
+    emit(nextState);
+  }
+
+  Future<void> _updateNote(Emitter<SaveNoteState> emit) async {
+    emit(state.copyWith(status: SaveNoteStatus.loading));
+
+    final result = await _noteRepository.updateNote(
+      state.note!.id!,
+      title: state.title,
+      content: state.content,
+      folderId: state.note?.folderId,
+    );
+
+    final nextState = switch (result) {
+      Success(value: final updatedNote) => state.copyWith(
+        note: updatedNote,
+        title: updatedNote.title,
+        content: updatedNote.content,
+        folderId: updatedNote.folderId,
+        status: SaveNoteStatus.success,
+      ),
+      Failure() => state.copyWith(
+        errorMessage: 'Failed to update note, please try again.',
+        status: SaveNoteStatus.failure,
+      ),
+    };
+
+    emit(nextState);
+  }
+
+  Future<void> _deleteNote(Emitter<SaveNoteState> emit) async {
+    emit(state.copyWith(status: SaveNoteStatus.loading));
+
+    final result = await _noteRepository.deleteNote(state.note!.id!);
+
+    final nextState = switch (result) {
+      Success() => state.copyWith(
+        note: null,
+        title: '',
+        content: '',
+        folderId: null,
+        status: SaveNoteStatus.success,
+      ),
+      Failure() => state.copyWith(
+        errorMessage: 'Failed to delete note, please try again.',
+        status: SaveNoteStatus.failure,
+      ),
+    };
+
+    emit(nextState);
   }
 }
