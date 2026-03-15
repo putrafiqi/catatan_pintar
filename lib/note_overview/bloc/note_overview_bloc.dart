@@ -1,6 +1,5 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
 import 'package:note_api/note_api.dart';
 import 'package:note_repository/note_repository.dart';
 
@@ -19,63 +18,78 @@ class NoteOverviewBloc extends Bloc<NoteOverviewEvent, NoteOverviewState> {
     NoteOverviewNoteDeleted event,
     Emitter<NoteOverviewState> emit,
   ) async {
-    await _noteRepository.deleteNote(event.noteId);
+    try {
+      await _noteRepository.deleteNote(event.noteId);
+    } on NoteApiException catch (e) {
+      emit(
+        state.copyWith(
+          errorMessage: e.message,
+          status: NoteOverviewStatus.failure,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          errorMessage: 'An unknown error occurred, please try again.',
+          status: NoteOverviewStatus.failure,
+        ),
+      );
+    }
   }
 
   void _onNoteOverviewFolderSelected(
     NoteOverviewFolderSelected event,
     Emitter<NoteOverviewState> emit,
   ) {
-    if (event.folderId == null) {
-      emit(
-        state.copyWith(
-          selectedFolderId: null,
-          filteredNotes: state.notes,
-        ),
-      );
-      debugPrint('${state.selectedFolderId}selected folder id');
-      return;
-    }
-
-    final filteredNotes = state.notes
-        .where((note) => note.folderId == event.folderId)
-        .toList();
-
-    emit(
-      state.copyWith(
-        selectedFolderId: event.folderId,
-        filteredNotes: filteredNotes,
-      ),
-    );
+    emit(state.copyWith(selectedFolderId: event.folderId));
   }
 
   void _onNoteOverviewSubscriptionRequested(
     NoteOverviewSubscriptionRequested event,
     Emitter<NoteOverviewState> emit,
   ) async {
-    await Future.wait([
-      emit.forEach<List<Note>>(
-        _noteRepository.getNotes(),
-        onData: (notes) {
-          final filteredNotes = state.selectedFolderId != null
-              ? notes
-                    .where((note) => note.folderId == state.selectedFolderId)
-                    .toList()
-              : notes;
+    emit(state.copyWith(status: NoteOverviewStatus.loading));
 
-          return state.copyWith(
+    await Future.wait(
+      [
+        emit.forEach<List<Note>>(
+          _noteRepository.getNotes(),
+          onData: (notes) => state.copyWith(
             notes: notes,
-            filteredNotes: filteredNotes,
             status: NoteOverviewStatus.success,
-          );
-        },
-        onError: (_, _) => state.copyWith(status: NoteOverviewStatus.failure),
-      ),
-      emit.forEach<List<Folder>>(
-        _noteRepository.getFolders(),
-        onData: (folders) => state.copyWith(folders: folders),
-        onError: (_, _) => state.copyWith(status: NoteOverviewStatus.failure),
-      ),
-    ]);
+          ),
+          onError: (e, _) {
+            if (e is NoteApiException) {
+              return state.copyWith(
+                errorMessage: e.message,
+                status: NoteOverviewStatus.failure,
+              );
+            }
+            return state.copyWith(
+              errorMessage: 'An unknown error occurred, please try again.',
+              status: NoteOverviewStatus.failure,
+            );
+          },
+        ),
+
+        emit.forEach<List<Folder>>(
+          _noteRepository.getFolders(),
+          onData: (folders) => state.copyWith(folders: folders),
+          onError: (e, _) {
+            if (e is NoteApiException) {
+              return state.copyWith(
+                errorMessage: e.message,
+                status: NoteOverviewStatus.failure,
+              );
+            }
+
+            return state.copyWith(
+              errorMessage: 'An unknown error occurred, please try again.',
+              status: NoteOverviewStatus.failure,
+            );
+          },
+        ),
+      ],
+    );
   }
 }

@@ -49,7 +49,14 @@ class _NoteOverviewView extends StatelessWidget {
 
         const SliverGap(16),
 
-        const SliverListNote(),
+        const SliverPadding(
+          padding: EdgeInsets.only(
+            left: 16,
+            right: 16,
+            bottom: kBottomNavigationBarHeight + 32,
+          ),
+          sliver: SliverListNote(),
+        ),
       ],
     );
   }

@@ -12,7 +12,7 @@ class ListFolderChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<NoteOverviewBloc, NoteOverviewState>(
       builder: (context, state) {
-        return ListView.builder(
+        return ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.only(left: 16),
           itemBuilder: (context, index) {
@@ -33,6 +33,7 @@ class ListFolderChip extends StatelessWidget {
                 icon: const Icon(LucideIcons.folderPlus),
               );
             }
+
             final folder = state.folders[index - 1];
 
             return ChoiceChip(
@@ -44,6 +45,7 @@ class ListFolderChip extends StatelessWidget {
             );
           },
           itemCount: state.folders.length + 2,
+          separatorBuilder: (context, index) => const SizedBox(width: 8),
         );
       },
     );
