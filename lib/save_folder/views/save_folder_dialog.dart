@@ -42,9 +42,9 @@ class _SaveFolderView extends StatelessWidget {
         builder: (context, state) {
           return TextField(
             onChanged: (value) => context.read<SaveFolderBloc>().add(
-              SaveFolderTitleChanged(value),
+              SaveFolderNameChanged(value),
             ),
-            controller: TextEditingController(text: state.folder.title),
+            controller: TextEditingController(text: state.folder.name),
             decoration: const InputDecoration(
               labelText: 'Nama Folder',
             ),

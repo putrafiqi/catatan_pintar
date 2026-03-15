@@ -50,7 +50,7 @@ class _FolderOverviewView extends StatelessWidget {
               itemBuilder: (context, index) {
                 final folder = state.folders[index];
                 return ListTile(
-                  title: Text(folder.title),
+                  title: Text(folder.name),
                   trailing: IconButton(
                     icon: const Icon(Icons.delete),
                     onPressed: () {

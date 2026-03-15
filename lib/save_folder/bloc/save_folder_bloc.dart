@@ -10,15 +10,15 @@ class SaveFolderBloc extends Bloc<SaveFolderEvent, SaveFolderState> {
   final NoteRepository _noteRepository;
   SaveFolderBloc(this._noteRepository, {required Folder initialFolder})
     : super(SaveFolderState(folder: initialFolder)) {
-    on<SaveFolderTitleChanged>(_onSaveFolderTitleChanged);
+    on<SaveFolderNameChanged>(_onSaveFolderNameChanged);
     on<SaveFolderSubmitted>(_onSaveFolderSubmitted);
   }
 
-  void _onSaveFolderTitleChanged(
-    SaveFolderTitleChanged event,
+  void _onSaveFolderNameChanged(
+    SaveFolderNameChanged event,
     Emitter<SaveFolderState> emit,
   ) {
-    emit(state.copyWith(folder: state.folder.copyWith(title: event.title)));
+    emit(state.copyWith(folder: state.folder.copyWith(name: event.name)));
   }
 
   Future<void> _onSaveFolderSubmitted(

@@ -7,13 +7,13 @@ sealed class SaveFolderEvent extends Equatable {
   List<Object> get props => [];
 }
 
-final class SaveFolderTitleChanged extends SaveFolderEvent {
-  final String title;
+final class SaveFolderNameChanged extends SaveFolderEvent {
+  final String name;
 
-  const SaveFolderTitleChanged(this.title);
+  const SaveFolderNameChanged(this.name);
 
   @override
-  List<Object> get props => [title];
+  List<Object> get props => [name];
 }
 
 final class SaveFolderSubmitted extends SaveFolderEvent {

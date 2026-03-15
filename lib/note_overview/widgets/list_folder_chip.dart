@@ -36,7 +36,7 @@ class ListFolderChip extends StatelessWidget {
             final folder = state.folders[index - 1];
 
             return ChoiceChip(
-              label: Text(folder.title),
+              label: Text(folder.name),
               selected: state.selectedFolderId == folder.id ? true : false,
               onSelected: (value) => context.read<NoteOverviewBloc>().add(
                 NoteOverviewFolderSelected(folder.id),
