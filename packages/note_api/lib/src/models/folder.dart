@@ -7,40 +7,40 @@ class Folder extends Equatable {
   /// {@macro folder}
   const Folder({
     this.id,
-    required this.title,
+    required this.name,
   }) : assert(id == null || id > 0, 'id must be greater than 0');
 
   final int? id;
-  final String title;
+  final String name;
 
-  static const empty = Folder(title: '');
+  static const empty = Folder(name: '');
 
   factory Folder.fromMap(Map<String, dynamic> map) {
     return Folder(
       id: map['id'] as int?,
-      title: map['title'] as String,
+      name: map['name'] as String,
     );
   }
 
   Map<String, dynamic> toMap() {
     return {
       'id': id,
-      'title': title,
+      'name': name,
     };
   }
 
   Folder copyWith({
     int? id,
-    String? title,
+    String? name,
   }) {
     return Folder(
       id: id ?? this.id,
-      title: title ?? this.title,
+      name: name ?? this.name,
     );
   }
 
   @override
-  List<Object?> get props => [id, title];
+  List<Object?> get props => [id, name];
 
   @override
   bool? get stringify => true;
