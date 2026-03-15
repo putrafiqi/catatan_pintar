@@ -12,7 +12,7 @@ final class NoteOverviewSubscriptionRequested extends NoteOverviewEvent {
 }
 
 final class NoteOverviewFolderSelected extends NoteOverviewEvent {
-  final int? folderId;
+  final int folderId;
   const NoteOverviewFolderSelected(this.folderId);
 
   @override

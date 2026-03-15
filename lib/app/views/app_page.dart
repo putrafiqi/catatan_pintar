@@ -45,7 +45,10 @@ class _AppView extends StatelessWidget {
         onPressed: () {
           Navigator.of(context).push(
             SaveNotePage.route(
-              folderId: context.read<NoteOverviewBloc>().state.selectedFolderId,
+              folderId:
+                  context.read<NoteOverviewBloc>().state.selectedFolderId <= 0
+                  ? null
+                  : context.read<NoteOverviewBloc>().state.selectedFolderId,
             ),
           );
         },

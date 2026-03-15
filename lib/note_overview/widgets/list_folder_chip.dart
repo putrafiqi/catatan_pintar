@@ -19,9 +19,9 @@ class ListFolderChip extends StatelessWidget {
             if (index == 0) {
               return ChoiceChip(
                 label: const Text('Semua'),
-                selected: state.selectedFolderId == null ? true : false,
+                selected: state.selectedFolderId <= 0 ? true : false,
                 onSelected: (value) => context.read<NoteOverviewBloc>().add(
-                  NoteOverviewFolderSelected(null),
+                  NoteOverviewFolderSelected(0),
                 ),
               );
             }
@@ -40,7 +40,7 @@ class ListFolderChip extends StatelessWidget {
               label: Text(folder.name),
               selected: state.selectedFolderId == folder.id ? true : false,
               onSelected: (value) => context.read<NoteOverviewBloc>().add(
-                NoteOverviewFolderSelected(folder.id),
+                NoteOverviewFolderSelected(folder.id!),
               ),
             );
           },

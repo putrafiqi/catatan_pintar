@@ -7,7 +7,7 @@ final class NoteOverviewState extends Equatable {
     this.status = NoteOverviewStatus.initial,
     this.notes = const [],
     this.folders = const [],
-    this.selectedFolderId,
+    this.selectedFolderId = 0,
     this.errorMessage,
   });
 
@@ -17,12 +17,12 @@ final class NoteOverviewState extends Equatable {
 
   final List<Folder> folders;
 
-  final int? selectedFolderId;
+  final int selectedFolderId;
 
   final String? errorMessage;
 
   List<Note> get filteredNotes {
-    if (selectedFolderId == null) {
+    if (selectedFolderId <= 0) {
       return notes;
     }
     return notes.where((note) => note.folderId == selectedFolderId).toList();
@@ -39,7 +39,7 @@ final class NoteOverviewState extends Equatable {
       status: status ?? this.status,
       notes: notes ?? this.notes,
       folders: folders ?? this.folders,
-      selectedFolderId: selectedFolderId,
+      selectedFolderId: selectedFolderId ?? this.selectedFolderId,
       errorMessage: errorMessage ?? this.errorMessage,
     );
   }

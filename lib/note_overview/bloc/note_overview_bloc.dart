@@ -20,19 +20,16 @@ class NoteOverviewBloc extends Bloc<NoteOverviewEvent, NoteOverviewState> {
     Emitter<NoteOverviewState> emit,
   ) async {
     final result = await _noteRepository.deleteNote(event.noteId);
-    final currentSelectedFolderId = state.selectedFolderId;
 
     return switch (result) {
       Success() => emit(
         state.copyWith(
           status: NoteOverviewStatus.success,
-          selectedFolderId: currentSelectedFolderId,
         ),
       ),
       Failure() => emit(
         state.copyWith(
           errorMessage: 'Failed to delete note, please try again.',
-          selectedFolderId: currentSelectedFolderId,
           status: NoteOverviewStatus.failure,
         ),
       ),
@@ -43,6 +40,10 @@ class NoteOverviewBloc extends Bloc<NoteOverviewEvent, NoteOverviewState> {
     NoteOverviewFolderSelected event,
     Emitter<NoteOverviewState> emit,
   ) {
+    if (event.folderId <= 0) {
+      emit(state.copyWith(selectedFolderId: 0));
+      return;
+    }
     emit(state.copyWith(selectedFolderId: event.folderId));
   }
 
@@ -50,12 +51,9 @@ class NoteOverviewBloc extends Bloc<NoteOverviewEvent, NoteOverviewState> {
     NoteOverviewSubscriptionRequested event,
     Emitter<NoteOverviewState> emit,
   ) async {
-    final currentSelectedFolderId = state.selectedFolderId;
-
     emit(
       state.copyWith(
         status: NoteOverviewStatus.loading,
-        selectedFolderId: currentSelectedFolderId,
       ),
     );
 
@@ -66,20 +64,17 @@ class NoteOverviewBloc extends Bloc<NoteOverviewEvent, NoteOverviewState> {
           onData: (notes) => state.copyWith(
             notes: notes,
             status: NoteOverviewStatus.success,
-            selectedFolderId: currentSelectedFolderId,
           ),
           onError: (e, _) {
             if (e is NoteApiException) {
               return state.copyWith(
                 errorMessage: e.message,
                 status: NoteOverviewStatus.failure,
-                selectedFolderId: currentSelectedFolderId,
               );
             }
             return state.copyWith(
               errorMessage: 'An unknown error occurred, please try again.',
               status: NoteOverviewStatus.failure,
-              selectedFolderId: currentSelectedFolderId,
             );
           },
         ),
@@ -89,24 +84,21 @@ class NoteOverviewBloc extends Bloc<NoteOverviewEvent, NoteOverviewState> {
           onData: (folders) => state.copyWith(
             folders: folders,
             status: NoteOverviewStatus.success,
-            selectedFolderId:
-                folders.any((f) => f.id == currentSelectedFolderId)
-                ? currentSelectedFolderId
-                : null,
+            selectedFolderId: folders.any((f) => f.id == state.selectedFolderId)
+                ? state.selectedFolderId
+                : 0,
           ),
           onError: (e, _) {
             if (e is NoteApiException) {
               return state.copyWith(
                 errorMessage: e.message,
                 status: NoteOverviewStatus.failure,
-                selectedFolderId: currentSelectedFolderId,
               );
             }
 
             return state.copyWith(
               errorMessage: 'An unknown error occurred, please try again.',
               status: NoteOverviewStatus.failure,
-              selectedFolderId: currentSelectedFolderId,
             );
           },
         ),
