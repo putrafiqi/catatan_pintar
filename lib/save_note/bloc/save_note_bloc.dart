@@ -54,7 +54,8 @@ class SaveNoteBloc extends Bloc<SaveNoteEvent, SaveNoteState> {
     SaveNoteSaved event,
     Emitter<SaveNoteState> emit,
   ) async {
-    final isEmptyNote = state.title.isEmpty && state.content.isEmpty;
+    final isEmptyNote =
+        state.title.trim().isEmpty && state.content.trim().isEmpty;
 
     if (state.isNewNote) {
       if (isEmptyNote) return;
