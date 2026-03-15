@@ -15,7 +15,8 @@ workspace:
 dependencies:
   flutter:
     sdk: flutter
-
+  flutter_localizations:
+    sdk: flutter
   cupertino_icons: ^1.0.8
   flutter_bloc: ^9.1.1
   equatable: ^2.0.7
@@ -34,6 +35,7 @@ dependencies:
   core_local_database:
     path: packages/core_local_database
   flex_color_scheme: ^8.4.0
+  intl: ^0.20.2
 
 dev_dependencies:
   flutter_test:
@@ -43,6 +45,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true
 
   assets:
     - assets/images/

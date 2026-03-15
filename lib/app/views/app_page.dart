@@ -16,9 +16,11 @@ class App extends StatelessWidget {
       dispose: (repo) async => await repo.dispose(),
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'Catatan Pintar',
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        onGenerateTitle: (context) => context.l10n.namaApp,
         home: BlocProvider(
           create: (context) => NoteOverviewBloc(
             context.read<INoteRepository>(),
