@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:note_api/note_api.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:rxdart/rxdart.dart';
 import 'package:sqflite/sqflite.dart';
 
 /// The version of the database.
@@ -49,21 +48,17 @@ const dropFolderTableQuery = 'DROP TABLE IF EXISTS $folderTable';
 /// {@endtemplate}
 class LocalNoteApi implements NoteApi {
   /// {@macro local_note_api}
-  LocalNoteApi() {
-    _init();
+  LocalNoteApi();
+
+  Database? _db;
+
+  Future<Database> get _database async {
+    if (_db != null) return _db!;
+    _db = await _initDb();
+    return _db!;
   }
 
-  late final Database _db;
-
-  late final _folderStreamController = BehaviorSubject<List<Folder>>.seeded(
-    const [],
-  );
-
-  late final _noteStreamController = BehaviorSubject<List<Note>>.seeded(
-    const [],
-  );
-
-  Future<void> _init() async {
+  Future<Database> _initDb() async {
     final docDir = await getApplicationDocumentsDirectory();
 
     final path = join(docDir.path, databaseName);
@@ -71,14 +66,6 @@ class LocalNoteApi implements NoteApi {
     void onCreate(Database db, int version) async {
       await db.execute(createFolderTableQuery);
       await db.execute(createNoteTableQuery);
-    }
-
-    void onOpen(Database db) async {
-      final folders = await db.query(folderTable);
-      final notes = await db.query(noteTable);
-
-      _folderStreamController.add(folders.map(Folder.fromMap).toList());
-      _noteStreamController.add(notes.map(Note.fromMap).toList());
     }
 
     void onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -101,129 +88,230 @@ class LocalNoteApi implements NoteApi {
       await db.execute('PRAGMA foreign_keys = ON');
     }
 
-    _db = await openDatabase(
+    return await openDatabase(
       path,
       version: databaseVersion,
       onConfigure: onConfigure,
       onCreate: onCreate,
       onUpgrade: onUpgrade,
       onDowngrade: onDowngrade,
-      onOpen: onOpen,
     );
   }
 
   @override
   Future<void> close() async {
-    await _folderStreamController.close();
-    await _noteStreamController.close();
-    await _db.close();
+    if (_db != null && _db!.isOpen) {
+      await _db!.close();
+      _db = null;
+    }
   }
 
   @override
-  Future<void> deleteFolder(int folderId) async {
+  Future<int> deleteFolder(int folderId) async {
     try {
-      final folders = [..._folderStreamController.value];
-      final folderIndex = folders.indexWhere((f) => f.id == folderId);
+      final db = await _database;
 
-      if (folderIndex == -1) {
+      final deletedRows = await db.delete(
+        folderTable,
+        where: 'id = ?',
+        whereArgs: [folderId],
+      );
+
+      if (deletedRows == 0) {
         throw FolderNotFoundException();
       }
 
-      final deletedFolder = folders.removeAt(folderIndex);
-
-      await _db.delete(
-        folderTable,
-        where: 'id = ?',
-        whereArgs: [deletedFolder.id],
-      );
-
-      _folderStreamController.add(folders);
+      return folderId;
+    } on FolderNotFoundException {
+      rethrow;
     } catch (e) {
-      throw NoteApiException('Failed to delete folder: $e');
+      throw NoteApiException('Failed to delete folder.');
     }
   }
 
   @override
-  Future<void> deleteNote(int noteId) async {
+  Future<int> deleteNote(int noteId) async {
     try {
-      final notes = [..._noteStreamController.value];
-      final noteIndex = notes.indexWhere((n) => n.id == noteId);
+      final db = await _database;
 
-      if (noteIndex == -1) {
+      final deletedRows = await db.delete(
+        noteTable,
+        where: 'id = ?',
+        whereArgs: [noteId],
+      );
+
+      if (deletedRows == 0) {
         throw NoteNotFoundException();
       }
 
-      final deletedNote = notes.removeAt(noteIndex);
-
-      await _db.delete(noteTable, where: 'id = ?', whereArgs: [deletedNote.id]);
-
-      _noteStreamController.add(notes);
+      return noteId;
+    } on NoteNotFoundException {
+      rethrow;
     } catch (e) {
-      throw NoteApiException('Failed to delete note: $e');
+      throw NoteApiException('Failed to delete note.');
     }
   }
 
   @override
-  Stream<List<Folder>> getFolders() =>
-      _folderStreamController.asBroadcastStream();
-
-  @override
-  Stream<List<Note>> getNotes() => _noteStreamController.asBroadcastStream();
-
-  @override
-  Future<void> saveFolder(Folder folder) async {
+  Future<List<Folder>> getFolders() async {
     try {
-      final folders = [..._folderStreamController.value];
-      final folderIndex = folders.indexWhere((f) => f.id == folder.id);
+      final db = await _database;
 
-      if (folderIndex != -1) {
-        await _db.update(
-          folderTable,
-          folder.toMap(),
-          where: 'id = ?',
-          whereArgs: [folder.id],
-        );
+      final folders = await db.query(folderTable);
 
-        folders[folderIndex] = folder;
-      } else {
-        final newFolderId = await _db.insert(folderTable, folder.toMap());
-
-        final newFolder = folder.copyWith(id: newFolderId);
-
-        folders.add(newFolder);
-      }
-      _folderStreamController.add(folders);
+      return folders.map(Folder.fromMap).toList();
     } catch (e) {
-      throw NoteApiException('Failed to save folder: $e');
+      throw NoteApiException('Failed to get folders.');
     }
   }
 
   @override
-  Future<void> saveNote(Note note) async {
+  Future<List<Note>> getNotes() async {
     try {
-      final notes = [..._noteStreamController.value];
-      final noteIndex = notes.indexWhere((n) => n.id == note.id);
+      final db = await _database;
 
-      if (noteIndex != -1) {
-        await _db.update(
-          noteTable,
-          note.toMap(),
-          where: 'id = ?',
-          whereArgs: [note.id],
-        );
+      final notes = await db.query(noteTable);
 
-        notes[noteIndex] = note;
-      } else {
-        final newNoteId = await _db.insert(noteTable, note.toMap());
+      return notes.map(Note.fromMap).toList();
+    } catch (e) {
+      throw NoteApiException('Failed to get notes.');
+    }
+  }
 
-        final newNote = note.copyWith(id: newNoteId);
+  @override
+  Future<Folder> addFolder(String name) async {
+    try {
+      final db = await _database;
 
-        notes.add(newNote);
+      final newFolderId = await db.insert(folderTable, {'name': name});
+
+      return await getFolder(newFolderId);
+    } on FolderNotFoundException {
+      rethrow;
+    } catch (e) {
+      throw NoteApiException('Failed to add folder.');
+    }
+  }
+
+  @override
+  Future<Note> addNote(String title, String content, {int? folderId}) async {
+    try {
+      final db = await _database;
+
+      final newNoteId = await db.insert(noteTable, {
+        'title': title,
+        'content': content,
+        'folder_id': ?folderId,
+      });
+
+      return await getNote(newNoteId);
+    } on NoteNotFoundException {
+      rethrow;
+    } catch (e) {
+      throw NoteApiException('Failed to add note.');
+    }
+  }
+
+  @override
+  Future<Folder> getFolder(int folderId) async {
+    try {
+      final db = await _database;
+
+      final folders = await db.query(
+        folderTable,
+        where: 'id = ?',
+        whereArgs: [folderId],
+      );
+
+      if (folders.isEmpty) {
+        throw FolderNotFoundException();
       }
 
-      _noteStreamController.add(notes);
+      return Folder.fromMap(folders.first);
+    } on FolderNotFoundException {
+      rethrow;
     } catch (e) {
-      throw NoteApiException('Failed to save note: $e');
+      throw NoteApiException('Failed to get folder.');
+    }
+  }
+
+  @override
+  Future<Note> getNote(int noteId) async {
+    try {
+      final db = await _database;
+
+      final notes = await db.query(
+        noteTable,
+        where: 'id = ?',
+        whereArgs: [noteId],
+      );
+
+      if (notes.isEmpty) {
+        throw NoteNotFoundException();
+      }
+
+      return Note.fromMap(notes.first);
+    } on NoteNotFoundException {
+      rethrow;
+    } catch (e) {
+      throw NoteApiException('Failed to get note.');
+    }
+  }
+
+  @override
+  Future<Folder> updateFolder(int folderId, {String? name}) async {
+    try {
+      final db = await _database;
+
+      final updatedRows = await db.update(
+        folderTable,
+        {'name': ?name},
+        where: 'id = ?',
+        whereArgs: [folderId],
+      );
+
+      if (updatedRows == 0) {
+        throw FolderNotFoundException();
+      }
+
+      return await getFolder(folderId);
+    } on FolderNotFoundException {
+      rethrow;
+    } catch (e) {
+      throw NoteApiException('Failed to update folder.');
+    }
+  }
+
+  @override
+  Future<Note> updateNote(
+    int noteId, {
+    int? folderId,
+    String? title,
+    String? content,
+  }) async {
+    try {
+      final db = await _database;
+
+      final updatedRows = await db.update(
+        noteTable,
+        {
+          'title': ?title,
+          'content': ?content,
+          'folder_id': ?folderId,
+        },
+        where: 'id = ?',
+        whereArgs: [noteId],
+      );
+
+      if (updatedRows == 0) {
+        throw NoteNotFoundException();
+      }
+
+      return await getNote(noteId);
+    } on NoteNotFoundException {
+      rethrow;
+    } catch (e) {
+      throw NoteApiException('Failed to update note.');
     }
   }
 }

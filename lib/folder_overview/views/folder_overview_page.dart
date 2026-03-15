@@ -1,7 +1,6 @@
 import 'package:catatan_pintar/save_folder/save_folder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:note_api/note_api.dart';
 import 'package:note_repository/note_repository.dart';
 
 import '../bloc/folder_overview_bloc.dart';
@@ -17,7 +16,7 @@ class FolderOverviewPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => FolderOverviewBloc(
-        context.read<NoteRepository>(),
+        context.read<INoteRepository>(),
       )..add(const FolderOverviewSubscriptionRequested()),
       child: const _FolderOverviewView(),
     );
@@ -75,7 +74,6 @@ class _FolderOverviewView extends StatelessWidget {
         onPressed: () {
           SaveFolderDialog.show(
             context,
-            initialFolder: Folder.empty,
           );
         },
         child: const Icon(Icons.add),

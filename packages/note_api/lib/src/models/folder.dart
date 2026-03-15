@@ -13,8 +13,6 @@ class Folder extends Equatable {
   final int? id;
   final String name;
 
-  static const empty = Folder(name: '');
-
   factory Folder.fromMap(Map<String, dynamic> map) {
     return Folder(
       id: map['id'] as int?,

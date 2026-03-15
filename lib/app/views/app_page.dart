@@ -11,8 +11,8 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RepositoryProvider(
-      create: (context) => NoteRepository(noteApi: LocalNoteApi()),
+    return RepositoryProvider<INoteRepository>(
+      create: (context) => NoteRepository(LocalNoteApi()),
       dispose: (repo) async => await repo.dispose(),
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -23,7 +23,7 @@ class App extends StatelessWidget {
         ),
         home: BlocProvider(
           create: (context) => NoteOverviewBloc(
-            context.read<NoteRepository>(),
+            context.read<INoteRepository>(),
           )..add(const NoteOverviewSubscriptionRequested()),
           child: const _AppView(),
         ),
@@ -43,9 +43,6 @@ class _AppView extends StatelessWidget {
       extendBodyBehindAppBar: true,
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          debugPrint(
-            context.read<NoteOverviewBloc>().state.selectedFolderId.toString(),
-          );
           Navigator.of(context).push(
             SaveNotePage.route(
               folderId: context.read<NoteOverviewBloc>().state.selectedFolderId,

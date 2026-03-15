@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:note_api/note_api.dart';
@@ -22,7 +24,7 @@ class NoteListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
-
+    log(data.toString());
     return Dismissible(
       key: ValueKey(data.id),
       onDismissed: onDismissed,

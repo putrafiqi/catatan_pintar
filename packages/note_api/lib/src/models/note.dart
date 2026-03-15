@@ -24,8 +24,6 @@ class Note extends Equatable {
 
   final int? folderId;
 
-  static const empty = Note(title: '', content: '');
-
   factory Note.fromMap(Map<String, dynamic> map) {
     return Note(
       id: map['id'] as int?,

@@ -9,6 +9,7 @@ environment:
 resolution: workspace
 
 dependencies:
+  rxdart: ^0.28.0
   note_api:
     path: ../note_api
 

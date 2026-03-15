@@ -5,13 +5,13 @@ import 'package:note_api/note_api.dart';
 import 'package:note_repository/note_repository.dart';
 
 class SaveFolderDialog extends StatelessWidget {
-  const SaveFolderDialog({super.key, required this.initialFolder});
+  const SaveFolderDialog({super.key, this.initialFolder});
 
-  final Folder initialFolder;
+  final Folder? initialFolder;
 
   static Future<void> show(
     BuildContext context, {
-    required Folder initialFolder,
+    Folder? initialFolder,
   }) {
     return showDialog(
       context: context,
@@ -23,10 +23,38 @@ class SaveFolderDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => SaveFolderBloc(
-        context.read<NoteRepository>(),
+        context.read<INoteRepository>(),
         initialFolder: initialFolder,
       ),
-      child: const _SaveFolderView(),
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<SaveFolderBloc, SaveFolderState>(
+            listenWhen: (previous, current) =>
+                previous.status != current.status &&
+                current.status == SaveFolderStatus.success,
+            listener: (context, state) {
+              Navigator.pop(context);
+            },
+          ),
+          BlocListener<SaveFolderBloc, SaveFolderState>(
+            listenWhen: (previous, current) =>
+                previous.status != current.status &&
+                current.status == SaveFolderStatus.failure,
+            listener: (context, state) {
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      state.errorMessage ?? 'Failed to save folder',
+                    ),
+                  ),
+                );
+            },
+          ),
+        ],
+        child: const _SaveFolderView(),
+      ),
     );
   }
 }
@@ -38,18 +66,16 @@ class _SaveFolderView extends StatelessWidget {
   Widget build(BuildContext context) {
     return AlertDialog.adaptive(
       title: const Text('Simpan Folder'),
-      content: BlocBuilder<SaveFolderBloc, SaveFolderState>(
-        builder: (context, state) {
-          return TextField(
-            onChanged: (value) => context.read<SaveFolderBloc>().add(
-              SaveFolderNameChanged(value),
-            ),
-            controller: TextEditingController(text: state.folder.name),
-            decoration: const InputDecoration(
-              labelText: 'Nama Folder',
-            ),
-          );
-        },
+      content: TextField(
+        onChanged: (value) => context.read<SaveFolderBloc>().add(
+          SaveFolderNameChanged(value),
+        ),
+        controller: TextEditingController(
+          text: context.read<SaveFolderBloc>().state.name,
+        ),
+        decoration: const InputDecoration(
+          labelText: 'Nama Folder',
+        ),
       ),
       actions: [
         TextButton(
@@ -59,7 +85,6 @@ class _SaveFolderView extends StatelessWidget {
         ElevatedButton(
           onPressed: () {
             context.read<SaveFolderBloc>().add(const SaveFolderSubmitted());
-            Navigator.pop(context);
           },
           child: const Text('Simpan'),
         ),

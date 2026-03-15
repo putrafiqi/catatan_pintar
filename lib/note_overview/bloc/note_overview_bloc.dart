@@ -7,34 +7,36 @@ part 'note_overview_event.dart';
 part 'note_overview_state.dart';
 
 class NoteOverviewBloc extends Bloc<NoteOverviewEvent, NoteOverviewState> {
-  final NoteRepository _noteRepository;
   NoteOverviewBloc(this._noteRepository) : super(const NoteOverviewState()) {
     on<NoteOverviewSubscriptionRequested>(_onNoteOverviewSubscriptionRequested);
     on<NoteOverviewFolderSelected>(_onNoteOverviewFolderSelected);
     on<NoteOverviewNoteDeleted>(_onNoteOverviewNoteDeleted);
   }
 
+  final INoteRepository _noteRepository;
+
   void _onNoteOverviewNoteDeleted(
     NoteOverviewNoteDeleted event,
     Emitter<NoteOverviewState> emit,
   ) async {
-    try {
-      await _noteRepository.deleteNote(event.noteId);
-    } on NoteApiException catch (e) {
-      emit(
+    final result = await _noteRepository.deleteNote(event.noteId);
+    final currentSelectedFolderId = state.selectedFolderId;
+
+    return switch (result) {
+      Success() => emit(
         state.copyWith(
-          errorMessage: e.message,
+          status: NoteOverviewStatus.success,
+          selectedFolderId: currentSelectedFolderId,
+        ),
+      ),
+      Failure() => emit(
+        state.copyWith(
+          errorMessage: 'Failed to delete note, please try again.',
+          selectedFolderId: currentSelectedFolderId,
           status: NoteOverviewStatus.failure,
         ),
-      );
-    } catch (e) {
-      emit(
-        state.copyWith(
-          errorMessage: 'An unknown error occurred, please try again.',
-          status: NoteOverviewStatus.failure,
-        ),
-      );
-    }
+      ),
+    };
   }
 
   void _onNoteOverviewFolderSelected(
@@ -48,7 +50,14 @@ class NoteOverviewBloc extends Bloc<NoteOverviewEvent, NoteOverviewState> {
     NoteOverviewSubscriptionRequested event,
     Emitter<NoteOverviewState> emit,
   ) async {
-    emit(state.copyWith(status: NoteOverviewStatus.loading));
+    final currentSelectedFolderId = state.selectedFolderId;
+
+    emit(
+      state.copyWith(
+        status: NoteOverviewStatus.loading,
+        selectedFolderId: currentSelectedFolderId,
+      ),
+    );
 
     await Future.wait(
       [
@@ -57,35 +66,47 @@ class NoteOverviewBloc extends Bloc<NoteOverviewEvent, NoteOverviewState> {
           onData: (notes) => state.copyWith(
             notes: notes,
             status: NoteOverviewStatus.success,
+            selectedFolderId: currentSelectedFolderId,
           ),
           onError: (e, _) {
             if (e is NoteApiException) {
               return state.copyWith(
                 errorMessage: e.message,
                 status: NoteOverviewStatus.failure,
+                selectedFolderId: currentSelectedFolderId,
               );
             }
             return state.copyWith(
               errorMessage: 'An unknown error occurred, please try again.',
               status: NoteOverviewStatus.failure,
+              selectedFolderId: currentSelectedFolderId,
             );
           },
         ),
 
         emit.forEach<List<Folder>>(
           _noteRepository.getFolders(),
-          onData: (folders) => state.copyWith(folders: folders),
+          onData: (folders) => state.copyWith(
+            folders: folders,
+            status: NoteOverviewStatus.success,
+            selectedFolderId:
+                folders.any((f) => f.id == currentSelectedFolderId)
+                ? currentSelectedFolderId
+                : null,
+          ),
           onError: (e, _) {
             if (e is NoteApiException) {
               return state.copyWith(
                 errorMessage: e.message,
                 status: NoteOverviewStatus.failure,
+                selectedFolderId: currentSelectedFolderId,
               );
             }
 
             return state.copyWith(
               errorMessage: 'An unknown error occurred, please try again.',
               status: NoteOverviewStatus.failure,
+              selectedFolderId: currentSelectedFolderId,
             );
           },
         ),

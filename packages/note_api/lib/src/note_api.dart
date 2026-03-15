@@ -7,22 +7,47 @@ abstract interface class NoteApi {
   /// {@macro note_api}
   const NoteApi();
 
-  /// Stream of [Note] which will emit the current list of notes whenever
-  Stream<List<Note>> getNotes();
+  /// Fetches all [Note]s from the database.
+  Future<List<Note>> getNotes();
 
-  /// Saves a [Note] to the database.
-  Future<void> saveNote(Note note);
+  /// Fetches a [Note] by its ID from the database.
+  Future<Note> getNote(int noteId);
 
-  /// Deletes a [Note] from the database.
-  Future<void> deleteNote(int noteId);
+  /// Adds a new [Note] to the database. Returns the newly created [Note] with its assigned ID.
+  Future<Note> addNote(
+    String title,
+    String content, {
+    int? folderId,
+  });
 
-  Stream<List<Folder>> getFolders();
+  /// Updates an existing [Note] in the database. Returns the updated [Note].
+  Future<Note> updateNote(
+    int noteId, {
+    int? folderId,
+    String? title,
+    String? content,
+  });
 
-  /// Saves a [Folder] to the database.
-  Future<void> saveFolder(Folder folder);
+  /// Deletes a [Note] from the database. Returns the ID of the deleted [Note].
+  Future<int> deleteNote(int noteId);
 
-  /// Deletes a [Folder] from the database.
-  Future<void> deleteFolder(int folderId);
+  /// Fetches all [Folder]s from the database.
+  Future<List<Folder>> getFolders();
+
+  /// Fetches a [Folder] by its ID from the database.
+  Future<Folder> getFolder(int folderId);
+
+  /// Updates a [Folder] in the database. Returns the updated [Folder].
+  Future<Folder> updateFolder(
+    int folderId, {
+    String? name,
+  });
+
+  /// Adds a new [Folder] to the database. Returns the newly created [Folder] with its assigned ID.
+  Future<Folder> addFolder(String name);
+
+  /// Deletes a [Folder] from the database. Returns the ID of the deleted [Folder].
+  Future<int> deleteFolder(int folderId);
 
   /// Closes the API and releases any resources.
   Future<void> close();
