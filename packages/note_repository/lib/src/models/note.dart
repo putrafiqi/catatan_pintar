@@ -21,7 +21,7 @@ class Note extends Equatable {
       id: map['id'] as int,
       title: map['title'] as String,
       content: map['content'] as String,
-      folderId: map['folderId'] as int?,
+      folderId: map['folder_id'] as int?,
     );
   }
 
