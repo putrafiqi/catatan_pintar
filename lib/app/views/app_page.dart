@@ -3,7 +3,7 @@ import 'package:catatan_pintar/note_overview/note_overview.dart';
 import 'package:catatan_pintar/save_note/save_note.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:local_note_api/local_note_api.dart';
+import 'package:local_note_data_source/local_note_data_source.dart';
 import 'package:note_repository/note_repository.dart';
 
 class App extends StatelessWidget {
@@ -11,8 +11,8 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RepositoryProvider<INoteRepository>(
-      create: (context) => NoteRepository(LocalNoteApi()),
+    return RepositoryProvider<NoteRepository>(
+      create: (context) => NoteRepositoryImpl(SqfliteLocalNoteDataSource()),
       dispose: (repo) async => await repo.dispose(),
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -23,7 +23,7 @@ class App extends StatelessWidget {
         onGenerateTitle: (context) => context.l10n.namaApp,
         home: BlocProvider(
           create: (context) => NoteOverviewBloc(
-            context.read<INoteRepository>(),
+            context.read<NoteRepository>(),
           )..add(const NoteOverviewSubscriptionRequested()),
           child: const _AppView(),
         ),

@@ -7,10 +7,7 @@ environment:
   sdk: ^3.10.0
 
 workspace:
-  - packages/note_api
-  - packages/local_note_api
   - packages/note_repository
-  - packages/core_local_database
   - packages/local_note_data_source
 
 dependencies:
@@ -27,14 +24,10 @@ dependencies:
   path_provider: ^2.1.5
   note_repository:
     path: packages/note_repository
-  local_note_api:
-    path: packages/local_note_api
-  note_api:
-    path: packages/note_api
+  local_note_data_source:
+    path: packages/local_note_data_source
   bloc: ^9.2.0
   skeletonizer: ^2.1.3
-  core_local_database:
-    path: packages/core_local_database
   flex_color_scheme: ^8.4.0
   intl: ^0.20.2
 

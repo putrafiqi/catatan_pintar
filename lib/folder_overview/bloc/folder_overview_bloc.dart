@@ -1,6 +1,5 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:note_api/note_api.dart';
 import 'package:note_repository/note_repository.dart';
 
 part 'folder_overview_event.dart';
@@ -18,7 +17,7 @@ class FolderOverviewBloc
     );
   }
 
-  final INoteRepository _noteRepository;
+  final NoteRepository _noteRepository;
 
   void _onFolderOverviewFolderDeleted(
     FolderOverviewFolderDeleted event,

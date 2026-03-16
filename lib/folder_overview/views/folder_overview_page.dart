@@ -16,7 +16,7 @@ class FolderOverviewPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => FolderOverviewBloc(
-        context.read<INoteRepository>(),
+        context.read<NoteRepository>(),
       )..add(const FolderOverviewSubscriptionRequested()),
       child: const _FolderOverviewView(),
     );
@@ -54,7 +54,7 @@ class _FolderOverviewView extends StatelessWidget {
                     icon: const Icon(Icons.delete),
                     onPressed: () {
                       context.read<FolderOverviewBloc>().add(
-                        FolderOverviewFolderDeleted(folder.id!),
+                        FolderOverviewFolderDeleted(folder.id),
                       );
                     },
                   ),

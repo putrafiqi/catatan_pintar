@@ -32,11 +32,9 @@ class SliverListNote extends StatelessWidget {
                 Navigator.push(context, SaveNotePage.route(initialNote: note));
               },
               onDismissed: (_) {
-                if (note.id != null) {
-                  context.read<NoteOverviewBloc>().add(
-                    NoteOverviewNoteDeleted(note.id!),
-                  );
-                }
+                context.read<NoteOverviewBloc>().add(
+                  NoteOverviewNoteDeleted(note.id),
+                );
               },
             );
           },

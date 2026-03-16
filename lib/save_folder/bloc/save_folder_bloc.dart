@@ -1,13 +1,11 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:note_api/note_api.dart';
 import 'package:note_repository/note_repository.dart';
 
 part 'save_folder_event.dart';
 part 'save_folder_state.dart';
 
 class SaveFolderBloc extends Bloc<SaveFolderEvent, SaveFolderState> {
-  final INoteRepository _noteRepository;
   SaveFolderBloc(this._noteRepository, {Folder? initialFolder})
     : super(
         SaveFolderState(
@@ -19,6 +17,8 @@ class SaveFolderBloc extends Bloc<SaveFolderEvent, SaveFolderState> {
     on<SaveFolderNameChanged>(_onSaveFolderNameChanged);
     on<SaveFolderSubmitted>(_onSaveFolderSubmitted);
   }
+
+  final NoteRepository _noteRepository;
 
   void _onSaveFolderNameChanged(
     SaveFolderNameChanged event,
@@ -73,7 +73,7 @@ class SaveFolderBloc extends Bloc<SaveFolderEvent, SaveFolderState> {
     emit(state.copyWith(status: SaveFolderStatus.loading));
 
     final result = await _noteRepository.updateFolder(
-      state.folder!.id!,
+      state.folder!.id,
       name: state.name,
     );
 
@@ -95,7 +95,7 @@ class SaveFolderBloc extends Bloc<SaveFolderEvent, SaveFolderState> {
   Future<void> _deleteFolder(Emitter<SaveFolderState> emit) async {
     emit(state.copyWith(status: SaveFolderStatus.loading));
 
-    final result = await _noteRepository.deleteFolder(state.folder!.id!);
+    final result = await _noteRepository.deleteFolder(state.folder!.id);
 
     final nextState = switch (result) {
       Success() => state.copyWith(

@@ -1,6 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:note_api/note_api.dart';
+import 'package:local_note_data_source/local_note_data_source.dart'
+    hide Note, Folder;
 import 'package:note_repository/note_repository.dart';
 
 part 'note_overview_event.dart';
@@ -13,7 +14,7 @@ class NoteOverviewBloc extends Bloc<NoteOverviewEvent, NoteOverviewState> {
     on<NoteOverviewNoteDeleted>(_onNoteOverviewNoteDeleted);
   }
 
-  final INoteRepository _noteRepository;
+  final NoteRepository _noteRepository;
 
   void _onNoteOverviewNoteDeleted(
     NoteOverviewNoteDeleted event,
@@ -66,7 +67,7 @@ class NoteOverviewBloc extends Bloc<NoteOverviewEvent, NoteOverviewState> {
             status: NoteOverviewStatus.success,
           ),
           onError: (e, _) {
-            if (e is NoteApiException) {
+            if (e is LocalNoteDataSourceException) {
               return state.copyWith(
                 errorMessage: e.message,
                 status: NoteOverviewStatus.failure,
@@ -89,7 +90,7 @@ class NoteOverviewBloc extends Bloc<NoteOverviewEvent, NoteOverviewState> {
                 : 0,
           ),
           onError: (e, _) {
-            if (e is NoteApiException) {
+            if (e is LocalNoteDataSourceException) {
               return state.copyWith(
                 errorMessage: e.message,
                 status: NoteOverviewStatus.failure,

@@ -2,7 +2,7 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:note_api/note_api.dart';
+import 'package:note_repository/note_repository.dart';
 
 class NoteListTile extends StatelessWidget {
   const NoteListTile(

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:note_api/note_api.dart';
 import 'package:note_repository/note_repository.dart';
 
 import '../bloc/save_note_bloc.dart';
@@ -26,7 +25,7 @@ class SaveNotePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => SaveNoteBloc(
-        context.read<INoteRepository>(),
+        context.read<NoteRepository>(),
         initialNote: initialNote,
         folderId: folderId,
       ),

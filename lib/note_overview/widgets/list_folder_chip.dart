@@ -40,7 +40,7 @@ class ListFolderChip extends StatelessWidget {
               label: Text(folder.name),
               selected: state.selectedFolderId == folder.id ? true : false,
               onSelected: (value) => context.read<NoteOverviewBloc>().add(
-                NoteOverviewFolderSelected(folder.id!),
+                NoteOverviewFolderSelected(folder.id),
               ),
             );
           },

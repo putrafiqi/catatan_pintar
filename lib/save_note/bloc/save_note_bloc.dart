@@ -1,6 +1,5 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:note_api/note_api.dart';
 import 'package:note_repository/note_repository.dart';
 
 part 'save_note_event.dart';
@@ -26,7 +25,7 @@ class SaveNoteBloc extends Bloc<SaveNoteEvent, SaveNoteState> {
     on<SaveNoteSaved>(_onSaveNoteSaved);
   }
 
-  final INoteRepository _noteRepository;
+  final NoteRepository _noteRepository;
 
   void _onSaveNoteTitleChanged(
     SaveNoteTitleChanged event,
@@ -100,7 +99,7 @@ class SaveNoteBloc extends Bloc<SaveNoteEvent, SaveNoteState> {
     emit(state.copyWith(status: SaveNoteStatus.loading));
 
     final result = await _noteRepository.updateNote(
-      state.note!.id!,
+      state.note!.id,
       title: state.title,
       content: state.content,
       folderId: state.note?.folderId,
@@ -126,7 +125,7 @@ class SaveNoteBloc extends Bloc<SaveNoteEvent, SaveNoteState> {
   Future<void> _deleteNote(Emitter<SaveNoteState> emit) async {
     emit(state.copyWith(status: SaveNoteStatus.loading));
 
-    final result = await _noteRepository.deleteNote(state.note!.id!);
+    final result = await _noteRepository.deleteNote(state.note!.id);
 
     final nextState = switch (result) {
       Success() => state.copyWith(
