@@ -19,29 +19,21 @@ class NoteRepositoryImpl implements NoteRepository {
   late final _folderController = BehaviorSubject.seeded(const <Folder>[]);
 
   void _init() async {
-    final notes = await _localDataSource.getNotes();
-    final folders = await _localDataSource.getFolders();
+    final notesRaw = await _localDataSource.getNotes();
+    final foldersRaw = await _localDataSource.getFolders();
 
     _noteController.add(
-      notes
+      notesRaw
           .map(
-            (e) => Note(
-              id: e.id!,
-              title: e.title,
-              content: e.content,
-              folderId: e.folderId,
-            ),
+            (e) => Note.fromMap(e.toMap()),
           )
           .toList(),
     );
 
     _folderController.add(
-      folders
+      foldersRaw
           .map(
-            (e) => Folder(
-              id: e.id!,
-              name: e.name,
-            ),
+            (e) => Folder.fromMap(e.toMap()),
           )
           .toList(),
     );
