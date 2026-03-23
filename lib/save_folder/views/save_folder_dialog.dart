@@ -1,10 +1,11 @@
+import 'package:catatan_pintar/core/core.dart';
 import 'package:catatan_pintar/save_folder/save_folder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:note_repository/note_repository.dart';
 
 class SaveFolderDialog extends StatelessWidget {
-  const SaveFolderDialog({super.key, this.initialFolder});
+  const SaveFolderDialog._({this.initialFolder});
 
   final Folder? initialFolder;
 
@@ -14,7 +15,7 @@ class SaveFolderDialog extends StatelessWidget {
   }) {
     return showDialog(
       context: context,
-      builder: (context) => SaveFolderDialog(initialFolder: initialFolder),
+      builder: (context) => SaveFolderDialog._(initialFolder: initialFolder),
     );
   }
 
@@ -40,12 +41,14 @@ class SaveFolderDialog extends StatelessWidget {
                 previous.status != current.status &&
                 current.status == SaveFolderStatus.failure,
             listener: (context, state) {
+              final l10n = context.l10n;
+              Navigator.pop(context);
               ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
                 ..showSnackBar(
                   SnackBar(
                     content: Text(
-                      state.errorMessage ?? 'Failed to save folder',
+                      state.errorMessage ?? l10n.failureToSaveFolder,
                     ),
                   ),
                 );
@@ -63,31 +66,40 @@ class _SaveFolderView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog.adaptive(
-      title: const Text('Simpan Folder'),
-      content: TextField(
-        onChanged: (value) => context.read<SaveFolderBloc>().add(
-          SaveFolderNameChanged(value),
-        ),
-        controller: TextEditingController(
-          text: context.read<SaveFolderBloc>().state.name,
-        ),
-        decoration: const InputDecoration(
-          labelText: 'Nama Folder',
-        ),
-      ),
+      title: Text(l10n.titleSaveFolder),
+      content: const _NameTextFormField(),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Batal'),
+          child: Text(l10n.cancel),
         ),
-        ElevatedButton(
+        TextButton(
           onPressed: () {
             context.read<SaveFolderBloc>().add(const SaveFolderSubmitted());
           },
-          child: const Text('Simpan'),
+          child: Text(l10n.save),
         ),
       ],
+    );
+  }
+}
+
+class _NameTextFormField extends StatelessWidget {
+  const _NameTextFormField();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return TextFormField(
+      initialValue: context.read<SaveFolderBloc>().state.name,
+      onChanged: (value) => context.read<SaveFolderBloc>().add(
+        SaveFolderNameChanged(value),
+      ),
+      decoration: InputDecoration(
+        hintText: l10n.nameHint,
+      ),
     );
   }
 }

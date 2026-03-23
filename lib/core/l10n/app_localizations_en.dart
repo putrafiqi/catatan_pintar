@@ -18,5 +18,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failureToSaveNote => 'Failed to save the note';
 
   @override
+  String get failureToSaveFolder => 'Failed to save the folder';
+
+  @override
   String get contentHint => 'Start typing';
+
+  @override
+  String get nameHint => 'Name';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get titleSaveFolder => 'Save Folder';
 }

@@ -116,11 +116,41 @@ abstract class AppLocalizations {
   /// **'Failed to save the note'**
   String get failureToSaveNote;
 
+  /// Error message shown when a folder fails to save
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save the folder'**
+  String get failureToSaveFolder;
+
   /// Hint text for the content input field
   ///
   /// In en, this message translates to:
   /// **'Start typing'**
   String get contentHint;
+
+  /// Hint text for the name input field
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get nameHint;
+
+  /// Label for the cancel button
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// Label for the save button
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// Title for the save folder dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Save Folder'**
+  String get titleSaveFolder;
 }
 
 class _AppLocalizationsDelegate

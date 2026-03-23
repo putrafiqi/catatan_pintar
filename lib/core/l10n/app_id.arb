@@ -3,5 +3,10 @@
     "appName": "Catatan Pintar",
     "titleHint": "Judul",
     "failureToSaveNote": "Gagal menyimpan catatan",
-    "contentHint": "Mulai mengetik"
+    "failureToSaveFolder": "Gagal menyimpan folder",
+    "contentHint": "Mulai mengetik",
+    "nameHint": "Nama",
+    "cancel": "Batal",
+    "save": "Simpan",
+    "titleSaveFolder": "Simpan Folder"
 }

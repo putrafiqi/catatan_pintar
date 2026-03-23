@@ -18,5 +18,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get failureToSaveNote => 'Gagal menyimpan catatan';
 
   @override
+  String get failureToSaveFolder => 'Gagal menyimpan folder';
+
+  @override
   String get contentHint => 'Mulai mengetik';
+
+  @override
+  String get nameHint => 'Nama';
+
+  @override
+  String get cancel => 'Batal';
+
+  @override
+  String get save => 'Simpan';
+
+  @override
+  String get titleSaveFolder => 'Simpan Folder';
 }

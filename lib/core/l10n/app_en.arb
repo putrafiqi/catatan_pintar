@@ -12,8 +12,28 @@
     "@failureToSaveNote": {
         "description": "Error message shown when a note fails to save"
     },
+    "failureToSaveFolder": "Failed to save the folder",
+    "@failureToSaveFolder": {
+        "description": "Error message shown when a folder fails to save"
+    },
     "contentHint": "Start typing",
     "@contentHint": {
         "description": "Hint text for the content input field"
+    },
+    "nameHint": "Name",
+    "@nameHint": {
+        "description": "Hint text for the name input field"
+    },
+    "cancel": "Cancel",
+    "@cancel": {
+        "description": "Label for the cancel button"
+    },
+    "save": "Save",
+    "@save": {
+        "description": "Label for the save button"
+    },
+    "titleSaveFolder": "Save Folder",
+    "@titleSaveFolder": {
+        "description": "Title for the save folder dialog"
     }
 }

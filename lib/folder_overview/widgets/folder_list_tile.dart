@@ -1,0 +1,55 @@
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:note_repository/note_repository.dart';
+
+class FolderListTile extends StatelessWidget {
+  const FolderListTile(
+    this.data, {
+    super.key,
+    this.onTap,
+    this.onDismissed,
+    this.isDismissible = true,
+  });
+
+  final Folder data;
+
+  final VoidCallback? onTap;
+
+  final Function(DismissDirection)? onDismissed;
+
+  final bool isDismissible;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = TextTheme.of(context);
+    return Dismissible(
+      key: ValueKey(data.id),
+      onDismissed: onDismissed,
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          color: Colors.red,
+        ),
+        child: const Icon(LucideIcons.trash2, color: Colors.white),
+      ),
+      direction: isDismissible
+          ? DismissDirection.endToStart
+          : DismissDirection.none,
+      child: ListTile(
+        title: Text(
+          data.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: textTheme.titleMedium,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: BorderSide(color: Colors.grey.shade300),
+        ),
+        onTap: onTap,
+      ),
+    );
+  }
+}

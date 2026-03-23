@@ -19,8 +19,17 @@ class SliverListNote extends StatelessWidget {
 
         if (state.status == NoteOverviewStatus.success &&
             state.filteredNotes.isEmpty) {
-          return const SliverFillRemaining(
-            child: Center(child: Text('Belum ada note')),
+          return SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 56.0),
+              child: Center(
+                child: Image.asset(
+                  'assets/images/empty_state.png',
+                  width: 200,
+                  opacity: const AlwaysStoppedAnimation(0.7),
+                ),
+              ),
+            ),
           );
         }
         return SliverList.separated(
