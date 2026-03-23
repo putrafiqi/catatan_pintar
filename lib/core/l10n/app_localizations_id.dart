@@ -9,5 +9,5 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
-  String get namaApp => 'Catatan Pintar';
+  String get appName => 'Catatan Pintar';
 }

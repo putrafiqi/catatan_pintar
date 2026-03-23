@@ -1,7 +1,4 @@
 {
     "@@locale": "id",
-    "namaApp": "Catatan Pintar",
-    "@namaApp": {
-        "description": "Nama aplikasi"
-    }
+    "appName": "Catatan Pintar"
 }

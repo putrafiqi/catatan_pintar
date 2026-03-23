@@ -20,7 +20,7 @@ class App extends StatelessWidget {
         darkTheme: AppTheme.dark,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        onGenerateTitle: (context) => context.l10n.namaApp,
+        onGenerateTitle: (context) => context.l10n.appName,
         home: BlocProvider(
           create: (context) => NoteOverviewBloc(
             context.read<NoteRepository>(),

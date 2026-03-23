@@ -1,0 +1,7 @@
+{
+    "@@locale": "en",
+    "appName": "Smart Notes",
+    "@appName": {
+        "description": "Name of the application"
+    }
+}
