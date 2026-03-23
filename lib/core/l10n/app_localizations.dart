@@ -103,6 +103,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Smart Notes'**
   String get appName;
+
+  /// Hint text for the title input field
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get titleHint;
+
+  /// Error message shown when a note fails to save
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save the note'**
+  String get failureToSaveNote;
+
+  /// Hint text for the content input field
+  ///
+  /// In en, this message translates to:
+  /// **'Start typing'**
+  String get contentHint;
 }
 
 class _AppLocalizationsDelegate

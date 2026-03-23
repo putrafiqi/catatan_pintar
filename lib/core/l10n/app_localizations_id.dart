@@ -10,4 +10,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get appName => 'Catatan Pintar';
+
+  @override
+  String get titleHint => 'Judul';
+
+  @override
+  String get failureToSaveNote => 'Gagal menyimpan catatan';
+
+  @override
+  String get contentHint => 'Mulai mengetik';
 }

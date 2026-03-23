@@ -5,7 +5,7 @@ enum SaveNoteStatus { initial, loading, success, failure }
 final class SaveNoteState extends Equatable {
   final Note? note;
   final String title;
-  final String content;
+  final Document content;
   final int? folderId;
   final String? errorMessage;
   final SaveNoteStatus status;
@@ -24,7 +24,7 @@ final class SaveNoteState extends Equatable {
   SaveNoteState copyWith({
     Note? note,
     String? title,
-    String? content,
+    Document? content,
     int? folderId,
     String? errorMessage,
     SaveNoteStatus? status,

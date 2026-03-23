@@ -1,4 +1,7 @@
 {
     "@@locale": "id",
-    "appName": "Catatan Pintar"
+    "appName": "Catatan Pintar",
+    "titleHint": "Judul",
+    "failureToSaveNote": "Gagal menyimpan catatan",
+    "contentHint": "Mulai mengetik"
 }

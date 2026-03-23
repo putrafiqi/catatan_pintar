@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter_quill/flutter_quill.dart';
 import 'package:note_repository/note_repository.dart';
 
 part 'save_note_event.dart';
@@ -15,7 +18,9 @@ class SaveNoteBloc extends Bloc<SaveNoteEvent, SaveNoteState> {
         SaveNoteState(
           note: initialNote,
           title: initialNote?.title ?? '',
-          content: initialNote?.content ?? '',
+          content: initialNote != null
+              ? Document.fromJson(jsonDecode(initialNote.content))
+              : Document(),
           folderId: initialNote?.folderId ?? folderId,
           status: SaveNoteStatus.initial,
         ),
@@ -54,7 +59,8 @@ class SaveNoteBloc extends Bloc<SaveNoteEvent, SaveNoteState> {
     Emitter<SaveNoteState> emit,
   ) async {
     final isEmptyNote =
-        state.title.trim().isEmpty && state.content.trim().isEmpty;
+        state.title.trim().isEmpty &&
+        state.content.toPlainText().trim().isEmpty;
 
     if (state.isNewNote) {
       if (isEmptyNote) return;
@@ -74,7 +80,7 @@ class SaveNoteBloc extends Bloc<SaveNoteEvent, SaveNoteState> {
 
     final result = await _noteRepository.addNote(
       state.title,
-      state.content,
+      jsonEncode(state.content.toDelta().toJson()),
       folderId: state.folderId,
     );
 
@@ -82,7 +88,7 @@ class SaveNoteBloc extends Bloc<SaveNoteEvent, SaveNoteState> {
       Success(value: final newNote) => state.copyWith(
         note: newNote,
         title: newNote.title,
-        content: newNote.content,
+        content: Document.fromJson(jsonDecode(newNote.content)),
         folderId: newNote.folderId,
         status: SaveNoteStatus.success,
       ),
@@ -101,7 +107,7 @@ class SaveNoteBloc extends Bloc<SaveNoteEvent, SaveNoteState> {
     final result = await _noteRepository.updateNote(
       state.note!.id,
       title: state.title,
-      content: state.content,
+      content: jsonEncode(state.content.toDelta().toJson()),
       folderId: state.note?.folderId,
     );
 
@@ -109,7 +115,7 @@ class SaveNoteBloc extends Bloc<SaveNoteEvent, SaveNoteState> {
       Success(value: final updatedNote) => state.copyWith(
         note: updatedNote,
         title: updatedNote.title,
-        content: updatedNote.content,
+        content: Document.fromJson(jsonDecode(updatedNote.content)),
         folderId: updatedNote.folderId,
         status: SaveNoteStatus.success,
       ),
@@ -131,7 +137,7 @@ class SaveNoteBloc extends Bloc<SaveNoteEvent, SaveNoteState> {
       Success() => state.copyWith(
         note: null,
         title: '',
-        content: '',
+        content: Document(),
         folderId: null,
         status: SaveNoteStatus.success,
       ),
@@ -142,5 +148,13 @@ class SaveNoteBloc extends Bloc<SaveNoteEvent, SaveNoteState> {
     };
 
     emit(nextState);
+  }
+
+  @override
+  Future<void> close() {
+    if (!isClosed) {
+      add(SaveNoteSaved());
+    }
+    return super.close();
   }
 }

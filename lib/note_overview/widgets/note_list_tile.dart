@@ -1,6 +1,7 @@
-import 'dart:developer';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_quill/flutter_quill.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:note_repository/note_repository.dart';
 
@@ -24,7 +25,6 @@ class NoteListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
-    log(data.toString());
     return Dismissible(
       key: ValueKey(data.id),
       onDismissed: onDismissed,
@@ -37,7 +37,6 @@ class NoteListTile extends StatelessWidget {
         ),
         child: const Icon(LucideIcons.trash2, color: Colors.white),
       ),
-
       direction: isDismissible
           ? DismissDirection.endToStart
           : DismissDirection.none,
@@ -49,7 +48,9 @@ class NoteListTile extends StatelessWidget {
           style: textTheme.titleMedium,
         ),
         subtitle: Text(
-          data.content,
+          Document.fromJson(
+            jsonDecode(data.content),
+          ).toPlainText().trim(),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: textTheme.bodyMedium,

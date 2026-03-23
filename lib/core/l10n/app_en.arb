@@ -3,5 +3,17 @@
     "appName": "Smart Notes",
     "@appName": {
         "description": "Name of the application"
+    },
+    "titleHint": "Title",
+    "@titleHint": {
+        "description": "Hint text for the title input field"
+    },
+    "failureToSaveNote": "Failed to save the note",
+    "@failureToSaveNote": {
+        "description": "Error message shown when a note fails to save"
+    },
+    "contentHint": "Start typing",
+    "@contentHint": {
+        "description": "Hint text for the content input field"
     }
 }

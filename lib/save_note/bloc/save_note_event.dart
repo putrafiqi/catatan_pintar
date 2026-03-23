@@ -19,7 +19,7 @@ final class SaveNoteTitleChanged extends SaveNoteEvent {
 final class SaveNoteContentChanged extends SaveNoteEvent {
   const SaveNoteContentChanged(this.content);
 
-  final String content;
+  final Document content;
 
   @override
   List<Object> get props => [content];

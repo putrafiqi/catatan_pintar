@@ -3,6 +3,7 @@ import 'package:catatan_pintar/note_overview/note_overview.dart';
 import 'package:catatan_pintar/save_note/save_note.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_quill/flutter_quill.dart';
 import 'package:local_note_data_source/local_note_data_source.dart';
 import 'package:note_repository/note_repository.dart';
 
@@ -18,7 +19,10 @@ class App extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+          ...AppLocalizations.localizationsDelegates,
+          FlutterQuillLocalizations.delegate,
+        ],
         supportedLocales: AppLocalizations.supportedLocales,
         onGenerateTitle: (context) => context.l10n.appName,
         home: BlocProvider(
