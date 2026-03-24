@@ -1,3 +1,4 @@
+import 'package:catatan_pintar/core/core.dart';
 import 'package:catatan_pintar/folder_overview/folder_overview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,6 +11,7 @@ class ListFolderChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return BlocBuilder<NoteOverviewBloc, NoteOverviewState>(
       builder: (context, state) {
         return ListView.separated(
@@ -18,7 +20,7 @@ class ListFolderChip extends StatelessWidget {
           itemBuilder: (context, index) {
             if (index == 0) {
               return ChoiceChip(
-                label: const Text('Semua'),
+                label: Text(l10n.allFolders),
                 selected: state.selectedFolderId <= 0 ? true : false,
                 onSelected: (value) => context.read<NoteOverviewBloc>().add(
                   NoteOverviewFolderSelected(0),

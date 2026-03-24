@@ -34,4 +34,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get titleSaveFolder => 'Save Folder';
+
+  @override
+  String get searchNoteHint => 'Search Notes';
+
+  @override
+  String get allFolders => 'All';
 }

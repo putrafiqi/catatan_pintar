@@ -34,7 +34,7 @@ class _NoteOverviewView extends StatelessWidget {
         const SliverPadding(
           padding: EdgeInsets.symmetric(horizontal: 16),
           sliver: SliverToBoxAdapter(
-            child: SearchNoteField(enabled: false),
+            child: SearchNoteField(),
           ),
         ),
 

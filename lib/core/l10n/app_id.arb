@@ -8,5 +8,7 @@
     "nameHint": "Nama",
     "cancel": "Batal",
     "save": "Simpan",
-    "titleSaveFolder": "Simpan Folder"
+    "titleSaveFolder": "Simpan Folder",
+    "searchNoteHint": "Cari Catatan",
+    "allFolders": "Semua"
 }

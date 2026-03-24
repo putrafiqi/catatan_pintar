@@ -151,6 +151,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save Folder'**
   String get titleSaveFolder;
+
+  /// Hint text for the search note input field
+  ///
+  /// In en, this message translates to:
+  /// **'Search Notes'**
+  String get searchNoteHint;
+
+  /// Label for the option to show all folders
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allFolders;
 }
 
 class _AppLocalizationsDelegate

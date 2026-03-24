@@ -35,5 +35,13 @@
     "titleSaveFolder": "Save Folder",
     "@titleSaveFolder": {
         "description": "Title for the save folder dialog"
+    },
+    "searchNoteHint": "Search Notes",
+    "@searchNoteHint": {
+        "description": "Hint text for the search note input field"
+    },
+    "allFolders": "All",
+    "@allFolders": {
+        "description": "Label for the option to show all folders"
     }
 }

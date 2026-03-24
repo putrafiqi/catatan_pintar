@@ -34,4 +34,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get titleSaveFolder => 'Simpan Folder';
+
+  @override
+  String get searchNoteHint => 'Cari Catatan';
+
+  @override
+  String get allFolders => 'Semua';
 }
