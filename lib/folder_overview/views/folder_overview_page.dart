@@ -2,17 +2,26 @@ import 'package:catatan_pintar/save_folder/save_folder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
 import 'package:note_repository/note_repository.dart';
 
 import '../bloc/folder_overview_bloc.dart';
 import '../widgets/widgets.dart';
 
+part 'folder_overview_page.g.dart';
+
+@TypedGoRoute<FolderOverviewRoute>(path: '/folder')
+final class FolderOverviewRoute extends GoRouteData with $FolderOverviewRoute {
+  const FolderOverviewRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const FolderOverviewPage();
+  }
+}
+
 class FolderOverviewPage extends StatelessWidget {
   const FolderOverviewPage({super.key});
-
-  static Route<void> route() {
-    return MaterialPageRoute<void>(builder: (_) => const FolderOverviewPage());
-  }
 
   @override
   Widget build(BuildContext context) {

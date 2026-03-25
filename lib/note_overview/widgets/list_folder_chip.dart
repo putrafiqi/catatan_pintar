@@ -30,7 +30,7 @@ class ListFolderChip extends StatelessWidget {
             if (index == (state.folders.length + 1)) {
               return IconButton(
                 onPressed: () {
-                  Navigator.push(context, FolderOverviewPage.route());
+                  const FolderOverviewRoute().push(context);
                 },
                 icon: const Icon(LucideIcons.folderPlus),
               );
