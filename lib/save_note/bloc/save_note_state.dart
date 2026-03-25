@@ -1,6 +1,13 @@
 part of 'save_note_bloc.dart';
 
-enum SaveNoteStatus { initial, loading, success, failure }
+enum SaveNoteStatus {
+  initial,
+  initialSuccess,
+  initialFailure,
+  loading,
+  success,
+  failure,
+}
 
 final class SaveNoteState extends Equatable {
   final Note? note;
@@ -18,7 +25,7 @@ final class SaveNoteState extends Equatable {
     required this.content,
     this.folderId,
     this.errorMessage,
-    required this.status,
+    this.status = SaveNoteStatus.initial,
   });
 
   SaveNoteState copyWith({
@@ -44,8 +51,8 @@ final class SaveNoteState extends Equatable {
     note,
     title,
     content,
-    folderId,
     errorMessage,
+    folderId,
     status,
   ];
 

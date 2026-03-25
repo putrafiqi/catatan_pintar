@@ -35,10 +35,7 @@ class SearchNoteField extends StatelessWidget {
               if (!context.mounted) return;
 
               if (selectedNote != null) {
-                Navigator.push(
-                  context,
-                  SaveNotePage.route(initialNote: selectedNote),
-                );
+                SaveExistingNoteRoute(id: selectedNote.id).push(context);
               }
             },
             child: TextField(

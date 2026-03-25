@@ -38,7 +38,7 @@ class SliverListNote extends StatelessWidget {
             return NoteListTile(
               note,
               onTap: () {
-                Navigator.push(context, SaveNotePage.route(initialNote: note));
+                SaveExistingNoteRoute(id: note.id).push(context);
               },
               onDismissed: (_) {
                 context.read<NoteOverviewBloc>().add(

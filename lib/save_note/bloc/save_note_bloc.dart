@@ -9,22 +9,14 @@ part 'save_note_event.dart';
 part 'save_note_state.dart';
 
 class SaveNoteBloc extends Bloc<SaveNoteEvent, SaveNoteState> {
-  SaveNoteBloc(this._noteRepository, {Note? initialNote, int? folderId})
-    : assert(
-        folderId == null || initialNote == null,
-        'folderId provided, initialNote must be null',
-      ),
-      super(
+  SaveNoteBloc(this._noteRepository)
+    : super(
         SaveNoteState(
-          note: initialNote,
-          title: initialNote?.title ?? '',
-          content: initialNote != null
-              ? Document.fromJson(jsonDecode(initialNote.content))
-              : Document(),
-          folderId: initialNote?.folderId ?? folderId,
-          status: SaveNoteStatus.initial,
+          title: '',
+          content: Document(),
         ),
       ) {
+    on<SaveNoteInitialized>(_onSaveNoteInitialized);
     on<SaveNoteTitleChanged>(_onSaveNoteTitleChanged);
     on<SaveNoteContentChanged>(_onSaveNoteContentChanged);
     on<SaveNoteSaved>(_onSaveNoteSaved);
@@ -65,7 +57,7 @@ class SaveNoteBloc extends Bloc<SaveNoteEvent, SaveNoteState> {
     if (state.isNewNote) {
       if (isEmptyNote) return;
 
-      await _createNote(emit);
+      await _createNote(event, emit);
     } else {
       if (isEmptyNote) {
         await _deleteNote(emit);
@@ -75,7 +67,10 @@ class SaveNoteBloc extends Bloc<SaveNoteEvent, SaveNoteState> {
     }
   }
 
-  Future<void> _createNote(Emitter<SaveNoteState> emit) async {
+  Future<void> _createNote(
+    SaveNoteSaved event,
+    Emitter<SaveNoteState> emit,
+  ) async {
     emit(state.copyWith(status: SaveNoteStatus.loading));
 
     final result = await _noteRepository.addNote(
@@ -144,6 +139,39 @@ class SaveNoteBloc extends Bloc<SaveNoteEvent, SaveNoteState> {
       Failure() => state.copyWith(
         errorMessage: 'Failed to delete note, please try again.',
         status: SaveNoteStatus.failure,
+      ),
+    };
+
+    emit(nextState);
+  }
+
+  void _onSaveNoteInitialized(
+    SaveNoteInitialized event,
+    Emitter<SaveNoteState> emit,
+  ) async {
+    if (event.initialNoteId == null) {
+      emit(
+        state.copyWith(
+          folderId: event.folderId,
+          status: SaveNoteStatus.initialSuccess,
+        ),
+      );
+      return;
+    }
+
+    final result = await _noteRepository.getNote(event.initialNoteId!);
+
+    final nextState = switch (result) {
+      Success(value: final note) => state.copyWith(
+        note: note,
+        title: note.title,
+        content: Document.fromJson(jsonDecode(note.content)),
+        folderId: note.folderId,
+        status: SaveNoteStatus.initialSuccess,
+      ),
+      Failure() => state.copyWith(
+        errorMessage: 'Failed to load note, please try again.',
+        status: SaveNoteStatus.initialFailure,
       ),
     };
 

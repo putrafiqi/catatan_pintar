@@ -1,3 +1,4 @@
+import 'package:catatan_pintar/save_note/save_note.dart';
 import 'package:catatan_pintar/search_note/search_note.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -86,7 +87,15 @@ class _NoteOverviewView extends StatelessWidget {
       extendBody: true,
       extendBodyBehindAppBar: true,
       floatingActionButton: FloatingActionButton(
-        onPressed: () {},
+        onPressed: () {
+          final folderId = context
+              .read<NoteOverviewBloc>()
+              .state
+              .selectedFolderId;
+          SaveNewNoteRoute(
+            folderId: folderId <= 0 ? null : folderId,
+          ).push(context);
+        },
         child: Icon(Icons.add),
       ),
     );

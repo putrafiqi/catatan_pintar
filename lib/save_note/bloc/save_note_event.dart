@@ -4,7 +4,25 @@ sealed class SaveNoteEvent extends Equatable {
   const SaveNoteEvent();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
+}
+
+final class SaveNoteInitialized extends SaveNoteEvent {
+  const SaveNoteInitialized._(this.initialNoteId, this.folderId);
+
+  factory SaveNoteInitialized({int? initialNoteId, int? folderId}) {
+    if (initialNoteId != null) {
+      return SaveNoteInitialized._(initialNoteId, null);
+    } else {
+      return SaveNoteInitialized._(null, folderId);
+    }
+  }
+
+  final int? initialNoteId;
+  final int? folderId;
+
+  @override
+  List<Object?> get props => [initialNoteId, folderId];
 }
 
 final class SaveNoteTitleChanged extends SaveNoteEvent {
