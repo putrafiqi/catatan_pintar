@@ -1,6 +1,7 @@
 import 'package:catatan_pintar/folder_overview/folder_overview.dart';
 import 'package:catatan_pintar/note_overview/note_overview.dart';
 import 'package:catatan_pintar/save_note/save_note.dart';
+import 'package:catatan_pintar/search_note/search_note.dart';
 import 'package:go_router/go_router.dart';
 
 final class AppRouter {
@@ -14,6 +15,7 @@ final class AppRouter {
       $folderOverviewRoute,
       $saveNewNoteRoute,
       $saveExistingNoteRoute,
+      $searchNoteRoute,
     ],
   );
 }

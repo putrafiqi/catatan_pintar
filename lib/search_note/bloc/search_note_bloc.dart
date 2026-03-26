@@ -10,34 +10,29 @@ part 'search_note_state.dart';
 
 class SearchNoteBloc extends Bloc<SearchNoteEvent, SearchNoteState> {
   final NoteRepository _noteRepository;
-  SearchNoteBloc(this._noteRepository) : super(SearchNoteInitial()) {
+  SearchNoteBloc(this._noteRepository, {String? query})
+    : super(SearchNoteState(query: query ?? '')) {
+    on<SearchNoteSubscriptionRequested>(_searchNoteSubscriptionRequested);
     on<SearchNoteQueryChanged>(_searchNoteQueryChanged);
+  }
+
+  Future<void> _searchNoteSubscriptionRequested(
+    SearchNoteSubscriptionRequested event,
+    Emitter<SearchNoteState> emit,
+  ) async {
+    emit(state.copyWith(status: SearchNoteStatus.loading));
+    return emit.forEach(
+      _noteRepository.getNotes(),
+      onData: (data) =>
+          state.copyWith(notes: data, status: SearchNoteStatus.success),
+      onError: (error, _) => state.copyWith(status: SearchNoteStatus.failure),
+    );
   }
 
   Future<void> _searchNoteQueryChanged(
     SearchNoteQueryChanged event,
     Emitter<SearchNoteState> emit,
   ) async {
-    emit(SearchNoteLoading());
-    return emit.forEach(
-      _noteRepository.getNotes(),
-      onData: (data) {
-        final filteredNotes = data
-            .where(
-              (note) =>
-                  note.title.toLowerCase().contains(
-                    event.query.toLowerCase(),
-                  ) ||
-                  Document.fromJson(
-                    jsonDecode(note.content),
-                  ).toPlainText().toLowerCase().contains(
-                    event.query.toLowerCase(),
-                  ),
-            )
-            .toList();
-        return SearchNoteSuccess(filteredNotes);
-      },
-      onError: (error, _) => SearchNoteFailure(error.toString()),
-    );
+    emit(state.copyWith(query: event.query));
   }
 }

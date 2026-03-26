@@ -1,30 +1,45 @@
 part of 'search_note_bloc.dart';
 
-sealed class SearchNoteState extends Equatable {
-  const SearchNoteState();
+enum SearchNoteStatus { initial, loading, success, failure }
+
+final class SearchNoteState extends Equatable {
+  const SearchNoteState({
+    this.query = '',
+    List<Note> notes = const [],
+    this.status = SearchNoteStatus.initial,
+  }) : _notes = notes;
+
+  final String query;
+  final List<Note> _notes;
+  final SearchNoteStatus status;
+
+  List<Note> get notes {
+    if (query.isEmpty) {
+      return _notes;
+    }
+    return _notes
+        .where(
+          (note) =>
+              note.title.toLowerCase().contains(query.toLowerCase()) ||
+              Document.fromJson(
+                jsonDecode(note.content),
+              ).toPlainText().toLowerCase().contains(query.toLowerCase()),
+        )
+        .toList();
+  }
+
+  SearchNoteState copyWith({
+    String? query,
+    List<Note>? notes,
+    SearchNoteStatus? status,
+  }) {
+    return SearchNoteState(
+      query: query ?? this.query,
+      notes: notes ?? _notes,
+      status: status ?? this.status,
+    );
+  }
 
   @override
-  List<Object> get props => [];
-}
-
-final class SearchNoteInitial extends SearchNoteState {}
-
-final class SearchNoteLoading extends SearchNoteState {}
-
-final class SearchNoteSuccess extends SearchNoteState {
-  const SearchNoteSuccess(this.notes);
-
-  final List<Note> notes;
-
-  @override
-  List<Object> get props => [notes];
-}
-
-final class SearchNoteFailure extends SearchNoteState {
-  const SearchNoteFailure(this.errorMessage);
-
-  final String errorMessage;
-
-  @override
-  List<Object> get props => [errorMessage];
+  List<Object> get props => [query, _notes, status];
 }
