@@ -48,7 +48,6 @@ class SaveNotePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      lazy: false,
       create: (context) =>
           SaveNoteBloc(
             context.read<NoteRepository>(),
@@ -58,23 +57,42 @@ class SaveNotePage extends StatelessWidget {
               folderId: folderId,
             ),
           ),
-      child: BlocListener<SaveNoteBloc, SaveNoteState>(
+      child: BlocConsumer<SaveNoteBloc, SaveNoteState>(
         listenWhen: (previous, current) =>
             previous.status != current.status &&
-            current.status == SaveNoteStatus.failure,
+            (current.status == SaveNoteStatus.initialFailure ||
+                current.status == SaveNoteStatus.failure),
         listener: (context, state) {
-          final l10n = context.l10n;
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: Text(
-                  state.errorMessage ?? l10n.failureToSaveNote,
+          if (state.status == SaveNoteStatus.initialFailure) {
+            context.pop();
+          } else if (state.status == SaveNoteStatus.failure) {
+            final l10n = context.l10n;
+
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  content: Text(
+                    state.errorMessage ?? l10n.failureToSaveNote,
+                  ),
                 ),
+              );
+          }
+        },
+        buildWhen: (previous, current) =>
+            previous.status != current.status &&
+            current.status == SaveNoteStatus.initialSuccess,
+        builder: (context, state) {
+          if (state.status == SaveNoteStatus.initialSuccess) {
+            return const _SaveNoteView();
+          } else {
+            return const Scaffold(
+              body: Center(
+                child: CircularProgressIndicator(),
               ),
             );
+          }
         },
-        child: const _SaveNoteView(),
       ),
     );
   }
@@ -94,7 +112,9 @@ class __SaveNoteViewState extends State<_SaveNoteView> {
   void initState() {
     super.initState();
 
-    contentController = QuillController.basic()..addListener(_onContentChange);
+    contentController = QuillController.basic()
+      ..document = context.read<SaveNoteBloc>().state.content
+      ..addListener(_onContentChange);
   }
 
   void _onContentChange() {
@@ -114,76 +134,62 @@ class __SaveNoteViewState extends State<_SaveNoteView> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return BlocListener<SaveNoteBloc, SaveNoteState>(
-      listenWhen: (previous, current) =>
-          previous.status != current.status &&
-          current.status == SaveNoteStatus.initialSuccess &&
-          previous.content != current.content,
-      listener: (context, state) {
-        contentController
-          ..document = state.content
-          ..updateSelection(
-            TextSelection.collapsed(offset: state.content.length),
-            ChangeSource.local,
-          );
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          forceMaterialTransparency: true,
-          actions: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                QuillToolbarHistoryButton(
-                  controller: contentController,
-                  isUndo: true,
+    return Scaffold(
+      appBar: AppBar(
+        forceMaterialTransparency: true,
+        actions: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              QuillToolbarHistoryButton(
+                controller: contentController,
+                isUndo: true,
+              ),
+              QuillToolbarHistoryButton(
+                controller: contentController,
+                isUndo: false,
+              ),
+            ],
+          ),
+          IconButton(
+            onPressed: () =>
+                context.read<SaveNoteBloc>().add(const SaveNoteSaved()),
+            icon: const Icon(LucideIcons.check),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          child: Column(
+            spacing: 16,
+            children: [
+              const _TitleTextFormField(),
+              QuillSimpleToolbar(
+                controller: contentController,
+                config: const QuillSimpleToolbarConfig(
+                  axis: Axis.horizontal,
+                  multiRowsDisplay: false,
+                  showUndo: false,
+                  showRedo: false,
+                  showFontFamily: false,
+                  showLink: false,
+                  showFontSize: false,
+                  showInlineCode: false,
                 ),
-                QuillToolbarHistoryButton(
-                  controller: contentController,
-                  isUndo: false,
-                ),
-              ],
-            ),
-            IconButton(
-              onPressed: () =>
-                  context.read<SaveNoteBloc>().add(const SaveNoteSaved()),
-              icon: const Icon(LucideIcons.check),
-            ),
-          ],
-        ),
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            child: Column(
-              spacing: 16,
-              children: [
-                const _TitleTextField(),
-                QuillSimpleToolbar(
-                  controller: contentController,
-                  config: const QuillSimpleToolbarConfig(
-                    axis: Axis.horizontal,
-                    multiRowsDisplay: false,
-                    showUndo: false,
-                    showRedo: false,
-                    showFontFamily: false,
-                    showLink: false,
-                    showFontSize: false,
-                    showInlineCode: false,
+              ),
+              QuillEditor.basic(
+                controller: contentController,
+                config: QuillEditorConfig(
+                  scrollable: false,
+                  placeholder: l10n.contentHint,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
                   ),
                 ),
-                QuillEditor.basic(
-                  controller: contentController,
-                  config: QuillEditorConfig(
-                    scrollable: false,
-                    placeholder: l10n.contentHint,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -191,56 +197,26 @@ class __SaveNoteViewState extends State<_SaveNoteView> {
   }
 }
 
-class _TitleTextField extends StatefulWidget {
-  const _TitleTextField();
-
-  @override
-  State<_TitleTextField> createState() => _TitleTextFieldState();
-}
-
-class _TitleTextFieldState extends State<_TitleTextField> {
-  late final TextEditingController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+class _TitleTextFormField extends StatelessWidget {
+  const _TitleTextFormField();
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final textTheme = TextTheme.of(context);
-    return BlocListener<SaveNoteBloc, SaveNoteState>(
-      listenWhen: (previous, current) =>
-          previous.status != current.status &&
-          current.status == SaveNoteStatus.initialSuccess &&
-          previous.title != current.title,
-      listener: (context, state) {
-        _controller
-          ..text = state.title
-          ..selection = TextSelection.collapsed(offset: state.title.length);
-      },
-      child: TextField(
-        controller: _controller,
-        onChanged: (value) => context.read<SaveNoteBloc>().add(
-          SaveNoteTitleChanged(value),
+    return TextFormField(
+      initialValue: context.read<SaveNoteBloc>().state.title,
+      onChanged: (value) => context.read<SaveNoteBloc>().add(
+        SaveNoteTitleChanged(value),
+      ),
+      decoration: InputDecoration(
+        fillColor: Colors.transparent,
+        hintText: l10n.titleHint,
+        hintStyle: textTheme.titleLarge?.copyWith(
+          color: Colors.grey.shade400,
+          fontFamily: 'Poppins',
         ),
-        decoration: InputDecoration(
-          fillColor: Colors.transparent,
-          hintText: l10n.titleHint,
-          hintStyle: textTheme.titleLarge?.copyWith(
-            color: Colors.grey.shade400,
-            fontFamily: 'Poppins',
-          ),
-          border: InputBorder.none,
-        ),
+        border: InputBorder.none,
       ),
     );
   }

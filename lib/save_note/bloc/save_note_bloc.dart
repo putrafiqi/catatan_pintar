@@ -152,6 +152,7 @@ class SaveNoteBloc extends Bloc<SaveNoteEvent, SaveNoteState> {
     if (event.initialNoteId == null) {
       emit(
         state.copyWith(
+          note: null,
           folderId: event.folderId,
           status: SaveNoteStatus.initialSuccess,
         ),
@@ -161,21 +162,23 @@ class SaveNoteBloc extends Bloc<SaveNoteEvent, SaveNoteState> {
 
     final result = await _noteRepository.getNote(event.initialNoteId!);
 
-    final nextState = switch (result) {
-      Success(value: final note) => state.copyWith(
-        note: note,
-        title: note.title,
-        content: Document.fromJson(jsonDecode(note.content)),
-        folderId: note.folderId,
-        status: SaveNoteStatus.initialSuccess,
+    return switch (result) {
+      Success(value: final note) => emit(
+        state.copyWith(
+          note: note,
+          title: note.title,
+          content: Document.fromJson(jsonDecode(note.content)),
+          folderId: note.folderId,
+          status: SaveNoteStatus.initialSuccess,
+        ),
       ),
-      Failure() => state.copyWith(
-        errorMessage: 'Failed to load note, please try again.',
-        status: SaveNoteStatus.initialFailure,
+      Failure() => emit(
+        state.copyWith(
+          errorMessage: 'Failed to load note, please try again.',
+          status: SaveNoteStatus.initialFailure,
+        ),
       ),
     };
-
-    emit(nextState);
   }
 
   @override
