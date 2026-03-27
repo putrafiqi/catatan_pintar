@@ -1,5 +1,4 @@
 import 'package:catatan_pintar/core/core.dart';
-import 'package:catatan_pintar/search_note/search_note.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
@@ -7,7 +6,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:note_repository/note_repository.dart';
 
 import '../bloc/note_overview_bloc.dart';
-import '../widgets/widgets.dart';
+import 'folder_chip_list_view.dart';
+import 'note_sliver_list_view.dart';
 
 class NoteOverviewPage extends StatelessWidget {
   const NoteOverviewPage({super.key});
@@ -28,7 +28,12 @@ class _NoteOverviewView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colorScheme = ColorScheme.of(context);
+
     return Scaffold(
+      extendBody: true,
+      extendBodyBehindAppBar: true,
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -45,10 +50,24 @@ class _NoteOverviewView extends StatelessWidget {
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               sliver: SliverToBoxAdapter(
-                child: SearchNoteField(
+                child: InkWell(
                   onTap: () {
                     const SearchNoteRoute().push(context);
                   },
+                  child: TextField(
+                    enabled: false,
+                    decoration: InputDecoration(
+                      hintText: l10n.searchNoteHint,
+                      prefixIcon: const Icon(LucideIcons.search),
+                      filled: false,
+                      disabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide(
+                          color: colorScheme.outlineVariant,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -58,7 +77,7 @@ class _NoteOverviewView extends StatelessWidget {
             const SliverToBoxAdapter(
               child: SizedBox(
                 height: 48,
-                child: ListFolderChip(),
+                child: FolderChipListView(),
               ),
             ),
 
@@ -70,25 +89,32 @@ class _NoteOverviewView extends StatelessWidget {
                 right: 16,
                 bottom: kBottomNavigationBarHeight + 32,
               ),
-              sliver: SliverListNote(),
+              sliver: NoteSliverListView(),
             ),
           ],
         ),
       ),
-      extendBody: true,
-      extendBodyBehindAppBar: true,
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          final folderId = context
-              .read<NoteOverviewBloc>()
-              .state
-              .selectedFolderId;
-          SaveNewNoteRoute(
-            folderId: folderId <= 0 ? null : folderId,
-          ).push(context);
-        },
-        child: Icon(Icons.add),
-      ),
+      floatingActionButton: const _FloatingActionButton(),
+    );
+  }
+}
+
+class _FloatingActionButton extends StatelessWidget {
+  const _FloatingActionButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final selectedFolderId = context.select(
+      (NoteOverviewBloc bloc) => bloc.state.selectedFolderId,
+    );
+    return FloatingActionButton(
+      key: const ValueKey('note_overview_floating_action_button'),
+      onPressed: () {
+        SaveNewNoteRoute(
+          folderId: selectedFolderId <= 0 ? null : selectedFolderId,
+        ).push(context);
+      },
+      child: const Icon(Icons.add),
     );
   }
 }

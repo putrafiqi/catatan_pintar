@@ -173,8 +173,13 @@ class _TitleTextFormField extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final textTheme = TextTheme.of(context);
+    final colorScheme = ColorScheme.of(context);
+
     return TextFormField(
       initialValue: context.read<SaveNoteBloc>().state.title,
+      style: textTheme.titleLarge?.copyWith(
+        fontFamily: 'Poppins',
+      ),
       onChanged: (value) => context.read<SaveNoteBloc>().add(
         SaveNoteTitleChanged(value),
       ),
@@ -182,7 +187,7 @@ class _TitleTextFormField extends StatelessWidget {
         fillColor: Colors.transparent,
         hintText: l10n.titleHint,
         hintStyle: textTheme.titleLarge?.copyWith(
-          color: Colors.grey.shade400,
+          color: colorScheme.outlineVariant,
           fontFamily: 'Poppins',
         ),
         border: InputBorder.none,
