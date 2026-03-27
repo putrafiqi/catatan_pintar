@@ -4,7 +4,16 @@ sealed class SaveFolderEvent extends Equatable {
   const SaveFolderEvent();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
+}
+
+final class SaveFolderInitialized extends SaveFolderEvent {
+  const SaveFolderInitialized({this.id});
+
+  final int? id;
+
+  @override
+  List<Object?> get props => [id];
 }
 
 final class SaveFolderNameChanged extends SaveFolderEvent {

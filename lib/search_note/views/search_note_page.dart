@@ -1,5 +1,5 @@
+import 'package:catatan_pintar/core/core.dart';
 import 'package:catatan_pintar/note_overview/note_overview.dart';
-import 'package:catatan_pintar/save_note/save_note.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
@@ -9,22 +9,6 @@ import 'package:note_repository/note_repository.dart';
 
 import '../bloc/search_note_bloc.dart';
 import '../widgets/widgets.dart';
-
-part 'search_note_page.g.dart';
-
-@TypedGoRoute<SearchNoteRoute>(path: '/search')
-final class SearchNoteRoute extends GoRouteData with $SearchNoteRoute {
-  const SearchNoteRoute({this.query});
-
-  final String? query;
-
-  @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return SearchNotePage(
-      query: query,
-    );
-  }
-}
 
 class SearchNotePage extends StatelessWidget {
   const SearchNotePage({super.key, String? query}) : _query = query;

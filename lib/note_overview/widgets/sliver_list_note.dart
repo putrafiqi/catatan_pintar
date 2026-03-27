@@ -1,4 +1,4 @@
-import 'package:catatan_pintar/save_note/views/views.dart';
+import 'package:catatan_pintar/core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

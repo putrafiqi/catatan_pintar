@@ -1,5 +1,4 @@
 import 'package:catatan_pintar/core/core.dart';
-import 'package:catatan_pintar/folder_overview/folder_overview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

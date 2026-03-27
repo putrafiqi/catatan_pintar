@@ -1,26 +1,13 @@
-import 'package:catatan_pintar/save_note/save_note.dart';
+import 'package:catatan_pintar/core/core.dart';
 import 'package:catatan_pintar/search_note/search_note.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:note_repository/note_repository.dart';
 
 import '../bloc/note_overview_bloc.dart';
 import '../widgets/widgets.dart';
-
-part 'note_overview_page.g.dart';
-
-@TypedGoRoute<NoteOverviewRoute>(path: '/')
-final class NoteOverviewRoute extends GoRouteData with $NoteOverviewRoute {
-  const NoteOverviewRoute();
-
-  @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return const NoteOverviewPage();
-  }
-}
 
 class NoteOverviewPage extends StatelessWidget {
   const NoteOverviewPage({super.key});

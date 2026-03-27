@@ -6,19 +6,49 @@ part 'save_folder_event.dart';
 part 'save_folder_state.dart';
 
 class SaveFolderBloc extends Bloc<SaveFolderEvent, SaveFolderState> {
-  SaveFolderBloc(this._noteRepository, {Folder? initialFolder})
+  SaveFolderBloc(this._noteRepository)
     : super(
         SaveFolderState(
-          folder: initialFolder,
-          name: initialFolder?.name ?? '',
+          name: '',
           status: SaveFolderStatus.initial,
         ),
       ) {
+    on<SaveFolderInitialized>(_onSaveFolderInitialized);
     on<SaveFolderNameChanged>(_onSaveFolderNameChanged);
     on<SaveFolderSubmitted>(_onSaveFolderSubmitted);
   }
 
   final NoteRepository _noteRepository;
+
+  void _onSaveFolderInitialized(
+    SaveFolderInitialized event,
+    Emitter<SaveFolderState> emit,
+  ) async {
+    if (event.id == null) {
+      emit(
+        state.copyWith(folder: null, status: SaveFolderStatus.initialSuccess),
+      );
+      return;
+    }
+
+    final result = await _noteRepository.getFolder(event.id!);
+
+    return switch (result) {
+      Success(value: final folder) => emit(
+        state.copyWith(
+          name: folder.name,
+          folder: folder,
+          status: SaveFolderStatus.initialSuccess,
+        ),
+      ),
+      Failure() => emit(
+        state.copyWith(
+          folder: null,
+          status: SaveFolderStatus.initialFailure,
+        ),
+      ),
+    };
+  }
 
   void _onSaveFolderNameChanged(
     SaveFolderNameChanged event,

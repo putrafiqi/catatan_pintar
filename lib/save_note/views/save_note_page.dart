@@ -8,37 +8,6 @@ import 'package:note_repository/note_repository.dart';
 
 import '../bloc/save_note_bloc.dart';
 
-part 'save_note_page.g.dart';
-
-@TypedGoRoute<SaveNewNoteRoute>(
-  path: '/note/new',
-)
-final class SaveNewNoteRoute extends GoRouteData with $SaveNewNoteRoute {
-  const SaveNewNoteRoute({this.folderId});
-
-  final int? folderId;
-
-  @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return SaveNotePage(folderId: folderId);
-  }
-}
-
-@TypedGoRoute<SaveExistingNoteRoute>(
-  path: '/note/:id',
-)
-final class SaveExistingNoteRoute extends GoRouteData
-    with $SaveExistingNoteRoute {
-  const SaveExistingNoteRoute({required this.id});
-
-  final int id;
-
-  @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return SaveNotePage(initialNoteId: id);
-  }
-}
-
 class SaveNotePage extends StatelessWidget {
   const SaveNotePage({super.key, this.initialNoteId, this.folderId});
 

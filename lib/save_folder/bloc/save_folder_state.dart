@@ -1,6 +1,13 @@
 part of 'save_folder_bloc.dart';
 
-enum SaveFolderStatus { initial, loading, success, failure }
+enum SaveFolderStatus {
+  initial,
+  initialSuccess,
+  initialFailure,
+  loading,
+  success,
+  failure,
+}
 
 final class SaveFolderState extends Equatable {
   final Folder? folder;
