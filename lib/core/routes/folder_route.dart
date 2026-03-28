@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 part 'folder_route.g.dart';
 
 @TypedGoRoute<FolderOverviewRoute>(
-  path: '/folder',
+  path: '/folders',
   routes: [
     TypedGoRoute<SaveNewFolderRoute>(path: 'new'),
     TypedGoRoute<SaveExistingFolderRoute>(path: ':id'),

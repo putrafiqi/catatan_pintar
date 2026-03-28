@@ -7,7 +7,7 @@ import 'package:go_router/go_router.dart';
 part 'note_route.g.dart';
 
 @TypedGoRoute<NoteOverviewRoute>(
-  path: '/note',
+  path: '/notes',
   routes: [
     TypedGoRoute<SaveNewNoteRoute>(path: 'new'),
     TypedGoRoute<SearchNoteRoute>(path: 'search'),
