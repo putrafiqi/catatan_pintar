@@ -5,7 +5,7 @@ import 'package:gap/gap.dart';
 import 'package:note_repository/note_repository.dart';
 
 import '../bloc/folder_overview_bloc.dart';
-import '../widgets/widgets.dart';
+import 'folder_sliver_list_view.dart';
 
 class FolderOverviewPage extends StatelessWidget {
   const FolderOverviewPage({super.key});
@@ -27,43 +27,27 @@ class _FolderOverviewView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Folder'),
-        centerTitle: true,
-      ),
+      extendBody: true,
+      extendBodyBehindAppBar: true,
       body: SafeArea(
-        child: BlocBuilder<FolderOverviewBloc, FolderOverviewState>(
-          builder: (context, state) {
-            if (state.status == FolderOverviewStatus.loading) {
-              return const Center(child: CircularProgressIndicator());
-            } else if (state.status == FolderOverviewStatus.success &&
-                state.folders.isEmpty) {
-              return Center(
-                child: Image.asset(
-                  'assets/images/empty_state.png',
-                  width: 200,
-                  opacity: const AlwaysStoppedAnimation(0.7),
-                ),
-              );
-            }
-            return ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: state.folders.length,
-              itemBuilder: (context, index) {
-                final folder = state.folders[index];
-                return FolderListTile(
-                  folder,
-                  onDismissed: (_) => context.read<FolderOverviewBloc>().add(
-                    FolderOverviewFolderDeleted(folder.id),
-                  ),
-                  onTap: () {
-                    SaveExistingFolderRoute(id: folder.id).push(context);
-                  },
-                );
-              },
-              separatorBuilder: (_, _) => const Gap(8),
-            );
-          },
+        child: CustomScrollView(
+          slivers: const [
+            SliverAppBar(
+              title: Text('Folder'),
+              centerTitle: true,
+            ),
+
+            SliverGap(8),
+
+            SliverPadding(
+              padding: EdgeInsets.only(
+                left: 16,
+                right: 16,
+                bottom: kBottomNavigationBarHeight + 16,
+              ),
+              sliver: FolderSliverListView(),
+            ),
+          ],
         ),
       ),
       floatingActionButton: FloatingActionButton(
