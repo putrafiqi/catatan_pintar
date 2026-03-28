@@ -43,5 +43,13 @@
     "allFolders": "All",
     "@allFolders": {
         "description": "Label for the option to show all folders"
+    },
+    "addNoteShortcut": "Add Note",
+    "@addNoteShortcut": {
+        "description": "Label for the shortcut to add a new note"
+    },
+    "searchNoteShortcut": "Search Notes",
+    "@searchNoteShortcut": {
+        "description": "Label for the shortcut to search notes"
     }
 }

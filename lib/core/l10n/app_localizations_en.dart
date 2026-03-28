@@ -40,4 +40,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allFolders => 'All';
+
+  @override
+  String get addNoteShortcut => 'Add Note';
+
+  @override
+  String get searchNoteShortcut => 'Search Notes';
 }

@@ -10,5 +10,7 @@
     "save": "Simpan",
     "titleSaveFolder": "Simpan Folder",
     "searchNoteHint": "Cari Catatan",
-    "allFolders": "Semua"
+    "allFolders": "Semua",
+    "addNoteShortcut": "Tambah Catatan",
+    "searchNoteShortcut": "Cari Catatan"
 }

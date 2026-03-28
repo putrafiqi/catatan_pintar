@@ -163,6 +163,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All'**
   String get allFolders;
+
+  /// Label for the shortcut to add a new note
+  ///
+  /// In en, this message translates to:
+  /// **'Add Note'**
+  String get addNoteShortcut;
+
+  /// Label for the shortcut to search notes
+  ///
+  /// In en, this message translates to:
+  /// **'Search Notes'**
+  String get searchNoteShortcut;
 }
 
 class _AppLocalizationsDelegate

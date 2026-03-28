@@ -6,6 +6,7 @@ import 'package:flutter_quill/flutter_quill.dart';
 import 'package:go_router/go_router.dart';
 import 'package:local_note_data_source/local_note_data_source.dart';
 import 'package:note_repository/note_repository.dart';
+import 'package:quick_actions/quick_actions.dart';
 
 class App extends StatefulWidget {
   const App({super.key});
@@ -16,11 +17,21 @@ class App extends StatefulWidget {
 
 class _AppState extends State<App> {
   late final GoRouter _appRouter;
+  late final QuickActions _quickActions;
 
   @override
   void initState() {
     super.initState();
     _appRouter = AppRouter.router;
+    _quickActions = const QuickActions();
+
+    _quickActions.initialize((String shortcutType) {
+      if (shortcutType == 'action_add_note') {
+        _appRouter.go('/notes/new');
+      } else if (shortcutType == 'action_search_note') {
+        _appRouter.go('/notes/search');
+      }
+    });
   }
 
   @override
@@ -44,6 +55,23 @@ class _AppState extends State<App> {
           supportedLocales: AppLocalizations.supportedLocales,
           onGenerateTitle: (context) => context.l10n.appName,
           routerConfig: _appRouter,
+          builder: (context, child) {
+            final l10n = context.l10n;
+
+            _quickActions.setShortcutItems([
+              ShortcutItem(
+                type: 'action_add_note',
+                localizedTitle: l10n.addNoteShortcut,
+                icon: 'ic_add_note',
+              ),
+              ShortcutItem(
+                type: 'action_search_note',
+                localizedTitle: l10n.searchNoteShortcut,
+                icon: 'ic_search_note',
+              ),
+            ]);
+            return child ?? const SizedBox.shrink();
+          },
         ),
       ),
     );

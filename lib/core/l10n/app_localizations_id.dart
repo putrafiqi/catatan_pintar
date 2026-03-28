@@ -40,4 +40,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get allFolders => 'Semua';
+
+  @override
+  String get addNoteShortcut => 'Tambah Catatan';
+
+  @override
+  String get searchNoteShortcut => 'Cari Catatan';
 }
