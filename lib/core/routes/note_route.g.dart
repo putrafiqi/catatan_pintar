@@ -9,7 +9,7 @@ part of 'note_route.dart';
 List<RouteBase> get $appRoutes => [$noteOverviewRoute];
 
 RouteBase get $noteOverviewRoute => GoRouteData.$route(
-  path: '/note',
+  path: '/notes',
   factory: $NoteOverviewRoute._fromState,
   routes: [
     GoRouteData.$route(path: 'new', factory: $SaveNewNoteRoute._fromState),
@@ -23,7 +23,7 @@ mixin $NoteOverviewRoute on GoRouteData {
       const NoteOverviewRoute();
 
   @override
-  String get location => GoRouteData.$location('/note');
+  String get location => GoRouteData.$location('/notes');
 
   @override
   void go(BuildContext context) => context.go(location);
@@ -52,7 +52,7 @@ mixin $SaveNewNoteRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location(
-    '/note/new',
+    '/notes/new',
     queryParams: {
       if (_self.folderId != null) 'folder-id': _self.folderId!.toString(),
     },
@@ -80,7 +80,7 @@ mixin $SearchNoteRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location(
-    '/note/search',
+    '/notes/search',
     queryParams: {if (_self.query != null) 'query': _self.query},
   );
 
@@ -106,7 +106,7 @@ mixin $SaveExistingNoteRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location(
-    '/note/${Uri.encodeComponent(_self.id.toString())}',
+    '/notes/${Uri.encodeComponent(_self.id.toString())}',
   );
 
   @override

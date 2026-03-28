@@ -9,7 +9,7 @@ part of 'folder_route.dart';
 List<RouteBase> get $appRoutes => [$folderOverviewRoute];
 
 RouteBase get $folderOverviewRoute => GoRouteData.$route(
-  path: '/folder',
+  path: '/folders',
   factory: $FolderOverviewRoute._fromState,
   routes: [
     GoRouteData.$route(path: 'new', factory: $SaveNewFolderRoute._fromState),
@@ -25,7 +25,7 @@ mixin $FolderOverviewRoute on GoRouteData {
       const FolderOverviewRoute();
 
   @override
-  String get location => GoRouteData.$location('/folder');
+  String get location => GoRouteData.$location('/folders');
 
   @override
   void go(BuildContext context) => context.go(location);
@@ -46,7 +46,7 @@ mixin $SaveNewFolderRoute on GoRouteData {
       const SaveNewFolderRoute();
 
   @override
-  String get location => GoRouteData.$location('/folder/new');
+  String get location => GoRouteData.$location('/folders/new');
 
   @override
   void go(BuildContext context) => context.go(location);
@@ -70,7 +70,7 @@ mixin $SaveExistingFolderRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location(
-    '/folder/${Uri.encodeComponent(_self.id.toString())}',
+    '/folders/${Uri.encodeComponent(_self.id.toString())}',
   );
 
   @override
