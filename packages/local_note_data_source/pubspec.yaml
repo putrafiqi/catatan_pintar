@@ -7,8 +7,6 @@ environment:
   sdk: ^3.10.0
   flutter: ">=1.17.0"
 
-resolution: workspace
-
 dependencies:
   equatable: ^2.0.8
   flutter:

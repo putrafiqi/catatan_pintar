@@ -6,10 +6,6 @@ version: 1.0.0+1
 environment:
   sdk: ^3.10.0
 
-workspace:
-  - packages/note_repository
-  - packages/local_note_data_source
-
 dependencies:
   flutter:
     sdk: flutter
